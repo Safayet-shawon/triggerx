@@ -1,0 +1,102 @@
+
+  html,body{margin:0;background:#000;overflow-x:hidden}body{overflow:hidden}html,body{overscroll-behavior:none;touch-action:none}
+  #stage{position:fixed;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:#000;font-family:"Segoe UI",Arial,sans-serif;color:#fff}
+  canvas#gl{position:absolute;left:0;top:0}
+  .abs{position:absolute}
+  #vig{left:0;top:0;width:1920px;height:1080px;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 55%,rgba(0,0,0,.65) 100%);pointer-events:none}
+  #hud{left:0;top:0;width:1920px;height:1080px;opacity:0}
+  #mark{left:70px;top:54px;font:900 34px Impact,"Arial Black";letter-spacing:6px}
+  #mark i{display:inline-block;width:14px;height:14px;background:#e10600;margin-right:12px;transform:rotate(45deg)}
+  #clock{left:70px;top:108px;font:600 22px "Consolas",monospace;color:#b8b8b8;letter-spacing:4px}
+  #cap{left:70px;bottom:80px;opacity:0}
+  #cap .n{font:900 120px/1 Impact;color:#e10600}
+  #cap .t{font:700 34px "Segoe UI";letter-spacing:8px;margin-top:6px}
+  #cap .s{font:500 20px "Segoe UI";letter-spacing:5px;color:#9a9a9a;margin-top:8px}
+  #prog{right:64px;top:240px;width:3px;height:600px;background:rgba(255,255,255,.18)}
+  #progf{right:64px;top:240px;width:3px;height:0;background:#e10600}
+  #progl{right:84px;top:226px;font:600 16px "Consolas";color:#9a9a9a;letter-spacing:3px}
+  #scrollcue{left:960px;bottom:60px;transform:translateX(-50%);text-align:center;font:600 18px "Segoe UI";letter-spacing:10px;color:#cfcfcf;opacity:0}
+  #mouse{width:26px;height:44px;border:2px solid #cfcfcf;border-radius:14px;margin:0 auto 14px;position:relative}
+  #mouse b{position:absolute;left:10px;top:8px;width:4px;height:9px;border-radius:2px;background:#e10600}
+  #wm{right:64px;bottom:40px;font:500 14px "Segoe UI";letter-spacing:4px;color:#7a7a7a}
+  #stats{left:0;bottom:90px;width:1920px;display:flex;justify-content:center;gap:140px;opacity:0}
+  #stats div{text-align:center}
+  #stats .big{font:900 190px/1 Impact;color:#fff;text-shadow:0 0 40px rgba(225,6,0,.7)}
+  #stats .big em{font-style:normal;color:#e10600}
+  #stats .lbl{font:700 30px "Segoe UI";letter-spacing:14px;margin-top:6px}
+  #dim{left:0;top:0;width:1920px;height:1080px;background:#000;opacity:0}
+  #galhead{left:80px;top:96px;font:700 26px "Segoe UI";letter-spacing:14px;opacity:0}
+  #galhead span{color:#e10600}
+  .card{position:absolute;width:560px;height:330px;background:#0a0a0a;border:1px solid rgba(255,255,255,.14);box-shadow:0 30px 80px rgba(0,0,0,.7);opacity:0}
+  .card img{width:560px;height:280px;display:block}
+  .card .lb{height:50px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font:700 18px "Segoe UI";letter-spacing:5px;background:#0a0a0a}
+  .card .lb span{color:#e10600;font:600 14px "Consolas";letter-spacing:3px}
+  #cursor{left:0;top:0;width:34px;height:34px;opacity:0}
+  #ring{left:0;top:0;width:20px;height:20px;border:3px solid #e10600;border-radius:50%;opacity:0}
+  #endc{left:0;top:0;width:1920px;height:1080px;background:#000;opacity:0;text-align:center}
+  #endc .w{position:absolute;left:0;width:1920px;top:400px;font:900 250px/1 Impact;letter-spacing:14px}
+  #endc .l{position:absolute;left:960px;top:670px;height:4px;background:#e10600;transform:translateX(-50%);width:0}
+  #endc .t{position:absolute;left:0;width:1920px;top:710px;font:600 30px "Segoe UI";letter-spacing:18px;color:#cfcfcf}
+  #endc .c{position:absolute;left:0;width:1920px;top:980px;font:500 16px "Segoe UI";letter-spacing:6px;color:#6f6f6f}
+  #photo{position:absolute;left:0;top:0;width:1920px;height:1080px;display:none;overflow:hidden;background:#000}
+  #photo img{position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;opacity:0;will-change:transform,opacity}
+  #phdim{position:absolute;left:0;top:0;width:1920px;height:1080px;background:#000;opacity:0}
+  #finT{position:absolute;left:90px;top:190px;opacity:0;white-space:nowrap}
+  #finT .a{font:900 200px/1 Impact,"Arial Black";color:#fff;letter-spacing:4px}
+  #finT .b{font:900 250px/1 Impact,"Arial Black";color:#e10600;letter-spacing:4px}
+  #finT .c{font:600 38px "Segoe UI";letter-spacing:12px;color:#ddd;margin-top:14px}
+
+  #endc,#cursor,#ring,#wm{display:none!important}
+  #hud,#vig,#dim{pointer-events:none}
+  .card{cursor:pointer}
+  #modal{position:absolute;left:0;top:0;width:1920px;height:1080px;background:rgba(0,0,0,.84);display:none;align-items:center;justify-content:center;z-index:30}
+  #modal.on{display:flex;animation:mfade .35s ease}
+  @keyframes mfade{from{opacity:0}to{opacity:1}}
+  #modal .mbox{position:relative;width:1060px;background:#080808;border:1px solid rgba(255,255,255,.16);box-shadow:0 40px 120px rgba(0,0,0,.8);padding:0 0 28px}
+  #modal img{display:block;width:1060px;height:530px}
+  #modal .mhead{display:flex;align-items:flex-end;gap:22px;padding:26px 34px 0}
+  #modal #mn{font:900 88px/.9 Impact;color:#e10600}
+  #modal #mt{font:700 34px "Segoe UI";letter-spacing:8px}
+  #modal #ml{font:500 16px "Segoe UI";letter-spacing:4px;color:#e8b0ab;margin-top:8px}
+  #modal #mr{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 30px;padding:22px 34px 0;font:600 15px "Segoe UI";letter-spacing:3px}
+  #modal #mr b{display:block;color:#8f8f8f;font-weight:600;margin-bottom:6px;font-size:13px}
+  #modal #mclose{position:absolute;right:-18px;top:-18px;width:46px;height:46px;border-radius:50%;border:0;background:#e10600;color:#fff;font:700 20px Arial;cursor:pointer}
+
+  .pt #vig,.pt #hud,.pt #dim,.pt #modal{width:540px;height:100%}
+  .pt #mark{left:24px;top:26px;font-size:24px;letter-spacing:4px}.pt #mark i{width:10px;height:10px;margin-right:9px}
+  .pt #clock{left:24px;top:68px;font-size:15px}
+  .pt #prog,.pt #progf{right:16px;top:170px}.pt #prog{height:500px}
+  .pt #progl{right:30px;top:146px;font-size:12px}
+  .pt #scrollcue{left:270px;bottom:44px;font-size:14px;letter-spacing:7px}
+  .pt #stats{width:540px;gap:50px;bottom:120px}.pt #stats .big{font-size:104px}.pt #stats .lbl{font-size:18px;letter-spacing:8px}
+  .pt #galhead{left:24px;top:120px;font-size:16px;letter-spacing:8px}
+  .pt .card{width:244px;height:156px}.pt .card img{width:244px;height:122px}
+  .pt .card .lb{height:34px;padding:0 10px;font-size:11px;letter-spacing:2px}.pt .card .lb span{font-size:9px;letter-spacing:1px}
+  .pt #modal .mbox{width:496px}.pt #modal img{width:496px;height:248px}
+  .pt #modal .mhead{padding:18px 22px 0;gap:14px}.pt #modal #mn{font-size:60px}.pt #modal #mt{font-size:22px;letter-spacing:5px}.pt #modal #ml{font-size:12px;letter-spacing:2px}
+  .pt #modal #mr{grid-template-columns:1fr 1fr;padding:16px 22px 0;font-size:12px}.pt #modal #mclose{right:8px;top:8px}
+  .pt #loc{width:330px!important;padding:14px 18px!important}.pt #locn{font-size:54px!important}.pt #loct{font-size:20px!important;letter-spacing:4px!important}.pt #locl{font-size:11px!important;letter-spacing:2px!important}.pt #locr{grid-template-columns:100px 1fr!important;font-size:12px!important}
+
+  #hero{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:4}
+  #hero .shade{position:absolute;inset:0;background:linear-gradient(25deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.35) 30%,rgba(0,0,0,0) 52%)}
+  #hero .hh{position:absolute;left:96px;bottom:130px}
+  #hero .k{font:700 22px "Segoe UI",Arial;letter-spacing:9px;color:#ff6a5e;margin-bottom:18px}
+  #hero .h{font:400 156px/.94 Impact,"Arial Black",sans-serif;letter-spacing:3px;color:#fff;text-shadow:0 8px 40px rgba(0,0,0,.8)}
+  #hero .h span{color:#e10600;font-size:.62em;margin-left:22px;vertical-align:.12em}
+  #hero .rec{position:absolute;right:80px;top:58px;font:700 18px Consolas,monospace;letter-spacing:5px;color:#fff}
+  #hero .rec i{display:inline-block;width:12px;height:12px;border-radius:50%;background:#e10600;margin-right:12px;animation:blink 1.2s steps(2,start) infinite}
+  @keyframes blink{to{visibility:hidden}}
+  #hero .tm{position:absolute;right:80px;top:100px;text-align:right;font:600 16px/1.9 Consolas,monospace;letter-spacing:4px;color:#8d8d94}
+  #hero .tm b{color:#fff;display:inline-block;min-width:130px}
+  #hero canvas{position:absolute;right:80px;bottom:76px;width:230px;height:230px}
+  #hero .cue{position:absolute;left:96px;bottom:60px;font:600 17px "Segoe UI";letter-spacing:8px;color:#cfcfcf}
+  #hero .cue em{display:inline-block;width:90px;height:2px;background:#e10600;margin-left:18px;vertical-align:middle;transform-origin:left;animation:cuel 1.6s ease-in-out infinite}
+  @keyframes cuel{0%{transform:scaleX(.2)}50%{transform:scaleX(1)}100%{transform:scaleX(.2)}}
+  .pt #hero .shade{background:linear-gradient(0deg,rgba(0,0,0,.85) 0%,rgba(0,0,0,.4) 28%,rgba(0,0,0,0) 48%)}
+  .pt #hero .hh{left:28px;bottom:120px}.pt #hero .k{font-size:11px;letter-spacing:3px;margin-bottom:12px}.pt #hero .h{font-size:80px}
+  .pt #hero .rec{right:20px;top:34px;font-size:11px;letter-spacing:2px}.pt #hero .tm{right:20px;top:62px;font-size:11px;letter-spacing:2px}.pt #hero .tm b{min-width:84px}
+  .pt #hero canvas{right:20px;top:150px;bottom:auto;width:118px;height:118px}
+  .pt #hero .cue{left:28px;bottom:58px;font-size:12px;letter-spacing:4px}
+
+html.txi body *{visibility:hidden!important}html.txi #stage,html.txi #gl,html.txi #txintro{visibility:visible!important}
+@keyframes txfade{from{opacity:0}}html.txin #wx{animation:txfade 1.
