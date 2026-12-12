@@ -1,0 +1,201 @@
+/* Sections after the 3D flight (components/more). Same palette and type as the stage:
+   near-black, #e10600 red, the off-white wash of the work slides; Impact for numbers and headlines,
+   Segoe UI letter-spaced caps for titles, Consolas for small labels. */
+:root{
+  --tx-ink:#050505;--tx-ink2:#0b0b0d;--tx-red:#e10600;--tx-red-d:#8a1a14;
+  --tx-paper:#f2f1ee;--tx-paper2:#e7e6e2;--tx-dark-text:#2a2c33;--tx-grey:#8b8d94;--tx-grey-l:#b8b8b8;
+  --tx-line:rgba(255,255,255,.14);
+  --tx-pad:clamp(20px,6vw,110px);
+}
+
+/* hand-over: the stage fades away and the page scrolls normally */
+#txmore{display:none}
+/* only the root scrolls: an overflow value on body would make it its own (never scrolling) box, and the
+   pinned scenes (position:sticky) would stick to that instead of the window */
+html.txmore{overflow-y:auto;overflow-x:hidden;touch-action:auto;overscroll-behavior-y:auto}
+html.txmore body{overflow:visible;touch-action:auto;overscroll-behavior-y:auto}
+html.txmore #stage{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .6s ease,visibility 0s linear .6s}
+html:not(.txmore) #stage{transition:opacity .6s ease}
+html.txmore #txmore{display:block;animation:txm-in .7s ease both}
+@keyframes txm-in{from{opacity:0}to{opacity:1}}
+
+#txmore{position:relative;z-index:10;background:var(--tx-ink);color:#fff;font-family:"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+#txmore *,#txmore *::before,#txmore *::after{box-sizing:border-box}
+#txmore h2,#txmore h3,#txmore p,#txmore ol,#txmore ul,#txmore dl,#txmore dd,#txmore figure{margin:0;padding:0}
+#txmore ol,#txmore ul{list-style:none}
+#txmore :focus-visible{outline:2px solid var(--tx-red);outline-offset:4px}
+
+/* top bar */
+.txm-bar{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:18px var(--tx-pad);background:linear-gradient(rgba(5,5,5,.92),rgba(5,5,5,.72));backdrop-filter:blur(8px)}
+.txm-mark{font:900 clamp(20px,2.2vw,28px) Impact,"Arial Black",sans-serif;letter-spacing:5px;white-space:nowrap}
+.txm-mark i{display:inline-block;width:11px;height:11px;background:var(--tx-red);margin-right:12px;transform:rotate(45deg);vertical-align:3px}
+.txm-back{border:0;border-radius:40px;background:rgba(255,255,255,.08);color:#fff;font:700 12px "Segoe UI",Arial;letter-spacing:3px;
+  padding:12px 18px;min-height:44px;cursor:pointer;transition:background .2s}
+.txm-back:hover{background:rgba(225,6,0,.85)}
+.txm-back span{color:var(--tx-red);margin-right:6px}
+.txm-back:hover span{color:#fff}
+
+/* shared type */
+.txm-sec{padding:clamp(70px,11vw,150px) var(--tx-pad)}
+.txm-kicker{font:700 clamp(12px,1.1vw,15px) "Segoe UI",Arial;letter-spacing:.6em;color:var(--tx-grey-l)}
+.txm-kicker i{color:var(--tx-red);font-style:normal;margin-right:10px}
+.txm-h{margin-top:18px!important;font:900 clamp(40px,7.2vw,118px)/.95 Impact,"Arial Black",sans-serif;letter-spacing:.02em;text-transform:uppercase;max-width:14ch;overflow-wrap:anywhere}
+.txm-h em{font-style:normal;color:var(--tx-red)}
+.txm-lede{margin-top:26px!important;max-width:46ch;font:500 clamp(16px,1.45vw,21px)/1.6 "Segoe UI",Arial;color:#cfcfcf}
+
+/* reveal on scroll */
+[data-rv]{opacity:0;transform:translateY(28px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.8,.2,1)}
+[data-rv].in{opacity:1;transform:none}
+
+/* 1. prime locations */
+.txm-stats{display:flex;flex-wrap:wrap;gap:clamp(28px,7vw,140px);margin-top:clamp(50px,7vw,100px)!important}
+.txm-stats b{display:block;font:900 clamp(64px,10vw,170px)/1 Impact,"Arial Black";text-shadow:0 0 40px rgba(225,6,0,.55)}
+.txm-stats span{display:block;margin-top:8px;font:700 clamp(12px,1.3vw,18px) "Segoe UI";letter-spacing:.5em;color:var(--tx-grey-l)}
+.txm-stats li:nth-child(2){transition-delay:.1s}.txm-stats li:nth-child(3){transition-delay:.2s}
+.txm-pillars{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:clamp(28px,4vw,64px);margin-top:clamp(60px,8vw,120px)}
+.txm-pillars article{border-top:1px solid var(--tx-line);padding-top:26px}
+.txm-pillars article:nth-child(2){transition-delay:.12s}.txm-pillars article:nth-child(3){transition-delay:.24s}
+.txm-pillars b{font:400 54px/1 Impact,"Arial Black";color:var(--tx-red)}
+.txm-pillars h3{margin-top:14px;font:800 clamp(20px,1.9vw,26px) "Segoe UI";letter-spacing:.3em}
+.txm-pillars p{margin-top:12px;font:400 16px/1.65 "Segoe UI";color:#a9a9ae;max-width:40ch}
+.txm-process{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));margin-top:clamp(60px,8vw,110px)!important;border:1px solid var(--tx-line)}
+.txm-process li{padding:24px 26px;border-right:1px solid var(--tx-line);display:flex;flex-direction:column;gap:6px}
+.txm-process li:last-child{border-right:0}
+.txm-process b{font:600 13px Consolas,monospace;letter-spacing:3px;color:var(--tx-red)}
+.txm-process .t{font:800 17px "Segoe UI";letter-spacing:.22em}
+.txm-process .d{font:400 14px/1.5 "Segoe UI";color:var(--tx-grey)}
+
+/* 2. airports */
+.txm-air{background:linear-gradient(var(--tx-ink),var(--tx-ink2))}
+.txm-airport{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(24px,4vw,70px);align-items:center;margin-top:clamp(60px,8vw,120px)}
+.txm-airport.flip .txm-photo{order:2}
+.txm-photo{position:relative;aspect-ratio:16/10;overflow:hidden;background:#111}
+.txm-photo img{width:100%;height:100%;object-fit:cover;display:block;filter:grayscale(.15) contrast(1.05)}
+.txm-photo::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 1px var(--tx-line);pointer-events:none}
+.txm-ph{width:100%;height:100%;display:flex;align-items:flex-end;padding:22px;
+  background:linear-gradient(180deg,#14161c 0%,#0b0c10 55%,#1a0605 100%),#0b0c10;position:relative}
+.txm-ph::before{content:"";position:absolute;left:0;right:0;top:58%;height:2px;background:linear-gradient(90deg,transparent,var(--tx-red),transparent);opacity:.7}
+.txm-ph span{position:relative;font:600 12px Consolas,monospace;letter-spacing:3px;color:var(--tx-grey)}
+.txm-adet .code{display:block;font:900 clamp(70px,9vw,150px)/.9 Impact,"Arial Black";color:var(--tx-red)}
+.txm-adet h3{margin-top:14px;font:700 clamp(20px,2vw,28px)/1.25 "Segoe UI";letter-spacing:.06em;color:#e6e6e6}
+.txm-adet .city{margin-top:8px;font:600 13px Consolas,monospace;letter-spacing:4px;color:var(--tx-grey)}
+.txm-adet dl{display:grid;grid-template-columns:1fr 1fr;gap:22px 30px;margin-top:30px;border-top:1px solid var(--tx-line);padding-top:24px}
+.txm-adet dt{font:700 11px "Segoe UI";letter-spacing:.3em;color:var(--tx-grey)}
+.txm-adet dd{margin-top:6px;font:600 17px "Segoe UI";color:#fff}
+.txm-adet div:last-child dd{color:var(--tx-red)}
+
+/* shared: a billboard (panel on two legs) */
+.txm-panel{position:relative;aspect-ratio:2/1;background:#111;box-shadow:0 30px 80px rgba(10,12,20,.35);overflow:hidden}
+.txm-adimg{display:block;width:100%;height:100%;object-fit:cover}
+.txm-adfb{width:100%;height:100%;display:flex;flex-direction:column;justify-content:center;padding:0 8%;
+  background:linear-gradient(120deg,#12020a,#8d0016)}
+.txm-adfb b{font:900 clamp(28px,5vw,74px)/1 Impact,"Arial Black";color:#fff;letter-spacing:.04em}
+.txm-adfb span{margin-top:10px;font:700 clamp(11px,1.2vw,16px) "Segoe UI";letter-spacing:.35em;color:#ff8a80}
+.txm-legs{display:flex;justify-content:space-around;height:clamp(30px,5vw,70px)}
+.txm-legs i{width:clamp(8px,1vw,14px);height:100%;background:linear-gradient(#3a3c42,#1c1d21)}
+
+/* pinned scenes */
+.txm-pin{position:relative}
+.txm-sticky{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+
+/* 3. billboard types: the light, contrasting section */
+.txm-light{background:var(--tx-paper);color:var(--tx-dark-text)}
+.txm-light .txm-kicker{color:var(--tx-grey)}
+.txm-light .txm-h{color:#1b1c21;max-width:none;font-size:clamp(34px,5vw,80px)}
+.txm-bstage{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:auto 1fr auto;column-gap:clamp(24px,4vw,70px);
+  padding:clamp(104px,13vh,140px) var(--tx-pad) clamp(30px,5vh,60px)}
+.txm-bhead{grid-column:1/-1}
+.txm-boards{position:relative;height:100%;min-height:0;container-type:size;overflow:hidden}
+.txm-board{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;will-change:transform,opacity}
+.txm-board>*{width:min(100%,calc((100cqh - 90px) * 2))}
+.txm-board .txm-panel{border:clamp(6px,.7vw,10px) solid #1b1c21;box-shadow:0 18px 40px rgba(10,12,20,.16)}
+.txm-btexts{position:relative;align-self:center;min-height:300px}
+.txm-btext{position:absolute;inset:0;display:flex;gap:22px;align-items:flex-start;opacity:0;transform:translateY(16px);transition:opacity .22s ease,transform .22s ease;pointer-events:none}
+/* the outgoing text is gone before the next one fades in, so two never overlap */
+.txm-btext.on{opacity:1;transform:none;pointer-events:auto;transition-duration:.4s;transition-delay:.2s}
+.txm-btext .n{font:400 clamp(48px,5vw,72px)/1 Impact,"Arial Black";color:var(--tx-red)}
+.txm-btext h3{font:800 clamp(22px,2.4vw,34px) "Segoe UI";letter-spacing:.18em;color:#1b1c21}
+.txm-btext .brand{margin-top:8px;font:600 13px Consolas,monospace;letter-spacing:3px;color:var(--tx-red-d)}
+.txm-btext .d{margin-top:16px;font:400 clamp(15px,1.25vw,18px)/1.65 "Segoe UI";color:#45474f;max-width:40ch}
+.txm-btext dl{display:flex;gap:44px;margin-top:22px}
+.txm-btext dt{font:700 11px "Segoe UI";letter-spacing:.28em;color:var(--tx-grey)}
+.txm-btext dd{margin-top:5px;font:700 18px "Segoe UI";color:#1b1c21}
+.txm-dots{grid-column:1/-1;display:flex;justify-content:center;gap:12px}
+.txm-dots i{width:34px;height:4px;background:rgba(0,0,0,.16);transition:background .3s}
+.txm-dots i.on{background:var(--tx-red)}
+
+/* 4. the journey */
+.txm-jstage{display:grid;grid-template-columns:minmax(0,.8fr) auto minmax(0,1.4fr);grid-template-rows:auto 1fr;column-gap:clamp(20px,4vw,70px);
+  padding:clamp(104px,13vh,140px) var(--tx-pad) clamp(30px,5vh,60px);
+  background:radial-gradient(ellipse at 52% 60%,rgba(225,6,0,.10),transparent 55%)}
+.txm-jhead{grid-column:1/-1}
+.txm-jstage .txm-h{max-width:none;font-size:clamp(34px,5vw,80px)}
+.txm-names{align-self:center;display:flex;flex-direction:column;gap:clamp(6px,1.4vh,14px)}
+.txm-names li{font:900 clamp(20px,2.4vw,36px)/1.05 Impact,"Arial Black";letter-spacing:.06em;color:rgba(255,255,255,.18);transition:color .3s}
+.txm-names li .y{display:inline-block;width:4.2em;font:600 12px Consolas,monospace;letter-spacing:2px;color:var(--tx-grey);vertical-align:middle}
+.txm-names li.now{color:#fff}
+.txm-names li.done{color:rgba(255,255,255,.42)}
+.txm-names li.done .y,.txm-names li.now .y{color:var(--tx-red)}
+.txm-portal{--glow:0;align-self:center;width:clamp(90px,11vw,180px);aspect-ratio:1;position:relative}
+.txm-portal svg{width:100%;height:100%;overflow:visible}
+.txm-portal path{fill:rgba(225,6,0,calc(.06 + var(--glow) * .3));stroke:var(--tx-red);stroke-width:1.6;
+  filter:drop-shadow(0 0 calc(6px + var(--glow) * 26px) rgba(225,6,0,.85))}
+.txm-portal::after{content:"";position:absolute;inset:-30%;border-radius:50%;
+  background:radial-gradient(circle,rgba(225,6,0,calc(var(--glow) * .35)),transparent 62%);pointer-events:none}
+.txm-jboard{align-self:center;position:relative}
+.txm-year{font:900 clamp(40px,5vw,84px)/1 Impact,"Arial Black";color:var(--tx-red);margin-bottom:14px}
+.txm-faces{border:clamp(6px,.7vw,10px) solid #1b1c21}
+.txm-face{position:absolute;inset:0;visibility:hidden}
+.txm-deal{margin-top:16px!important;min-height:1.4em;font:600 clamp(12px,1.1vw,15px) Consolas,monospace;letter-spacing:3px;color:var(--tx-grey-l);text-transform:uppercase}
+.txm-flyer{position:absolute;left:0;top:0;opacity:0;pointer-events:none;white-space:nowrap;
+  font:900 clamp(22px,2.6vw,40px) Impact,"Arial Black";letter-spacing:.06em;color:#fff;text-shadow:0 0 24px rgba(225,6,0,.9);will-change:transform,opacity}
+
+/* 5. contact */
+.txm-contact{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(40px,6vw,110px);align-items:start;border-top:1px solid var(--tx-line)}
+.txm-web{margin-top:30px!important;font:600 14px Consolas,monospace;letter-spacing:4px;color:var(--tx-red)}
+.txm-form{display:flex;flex-direction:column;gap:22px}
+.txm-row{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.txm-form label{display:flex;flex-direction:column;gap:8px;min-width:0}
+.txm-form label>span{font:700 11px "Segoe UI";letter-spacing:.3em;color:var(--tx-grey-l)}
+.txm-form label i{font-style:normal;letter-spacing:.1em;color:var(--tx-grey)}
+.txm-form input,.txm-form textarea{width:100%;background:rgba(255,255,255,.04);border:1px solid var(--tx-line);border-radius:0;color:#fff;
+  font:400 16px/1.4 "Segoe UI",Arial;padding:14px 16px;transition:border-color .2s}
+.txm-form textarea{resize:vertical;min-height:130px}
+.txm-form input:focus,.txm-form textarea:focus{outline:none;border-color:var(--tx-red)}
+.txm-form input:focus-visible,.txm-form textarea:focus-visible{outline:2px solid var(--tx-red);outline-offset:0}
+.txm-form input:user-invalid,.txm-form textarea:user-invalid{border-color:#ff5a4f}
+.txm-send{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.txm-send button{border:0;background:var(--tx-red);color:#fff;font:800 14px "Segoe UI";letter-spacing:.3em;padding:18px 34px;min-height:52px;cursor:pointer;transition:background .2s}
+.txm-send button:hover{background:#b80500}
+.txm-send button:disabled{background:#5a1210;cursor:progress}
+.txm-status{font:500 15px "Segoe UI";color:#cfcfcf}
+.txm-err{font:500 15px/1.5 "Segoe UI";color:#ff8a80;border-left:3px solid var(--tx-red);padding-left:14px}
+.txm-foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:30px var(--tx-pad) 40px;
+  border-top:1px solid var(--tx-line);font:500 12px "Segoe UI";letter-spacing:.3em;color:#6f6f6f}
+
+/* phones and portrait screens */
+@media (max-width:820px),(orientation:portrait){
+  .txm-airport,.txm-contact{grid-template-columns:1fr}
+  .txm-airport.flip .txm-photo{order:0}
+  .txm-row{grid-template-columns:1fr}
+  .txm-process li{border-right:0;border-bottom:1px solid var(--tx-line)}
+  .txm-process li:last-child{border-bottom:0}
+  .txm-bstage{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto auto;row-gap:18px}
+  .txm-btexts{min-height:250px;align-self:start}
+  .txm-btext .d{font-size:15px}
+  .txm-jstage{grid-template-columns:1fr auto;grid-template-rows:auto auto 1fr;row-gap:18px}
+  .txm-names{grid-column:1;grid-row:2;flex-direction:row;flex-wrap:wrap;gap:4px 14px}
+  .txm-names li{font-size:16px}
+  .txm-names li .y{display:none}
+  .txm-portal{grid-column:2;grid-row:2;width:72px}
+}
+@media (max-width:480px){
+  .txm-back .lg{display:none}
+  .txm-jboard{grid-column:1/-1;grid-row:3;align-self:start}
+}
+@media (prefers-reduced-motion:reduce){
+  html.txmore #txmore{animation:none}
+  [data-rv]{opacity:1;transform:none;transition:none}
+  .txm-btext{transition:none}
+}

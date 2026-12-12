@@ -487,18 +487,23 @@ function go(dir){
   if(SPOS<0||modal.classList.contains('on'))return;
   const turning=ANIM<lockUntil&&dir===-Math.sign(to-from)&&(ANIM-tA)/dur>.18&&(ANIM-tA)/dur<.9;
   if(ANIM<lockUntil&&!turning)return;
-  const k=Math.round(to)+dir;if(k<0||k>16)return;
+  const k=Math.round(to)+dir;
+  // past the last work slide the 3D part is over: hand over to the scrolling sections (components/more)
+  if(k>16&&window.__txEnterMore){window.__txEnterMore();return}
+  if(k<0||k>16)return;
   from=pos0;to=k;tA=ANIM;
   const a=Math.min(from,to),b=Math.max(from,to);
   dur=(a===0)?3.4:(a===7)?3.6:(a===8)?1.2:(a===9)?1.7:(a>=10)?.8:2.5;
   dur*=Math.max(.45,Math.min(1,Math.abs(k-from)));lockUntil=ANIM+dur+.45;
 }
 let wAcc=0,wT=0;
-addEventListener('wheel',e=>{e.preventDefault();if(ANIM<lockUntil){wAcc=0;return}wAcc+=e.deltaY;if(Math.abs(wAcc)>40){go(wAcc>0?1:-1);wAcc=0}},{passive:false});
-addEventListener('keydown',e=>{if(['ArrowDown','PageDown',' '].includes(e.key)){e.preventDefault();go(1)}else if(['ArrowUp','PageUp'].includes(e.key)){e.preventDefault();go(-1)}});
+// while the scrolling sections are showing (html.txmore) the page scrolls natively: leave the input alone
+const MORE=()=>document.documentElement.classList.contains('txmore');
+addEventListener('wheel',e=>{if(MORE())return;e.preventDefault();if(ANIM<lockUntil){wAcc=0;return}wAcc+=e.deltaY;if(Math.abs(wAcc)>40){go(wAcc>0?1:-1);wAcc=0}},{passive:false});
+addEventListener('keydown',e=>{if(MORE())return;if(['ArrowDown','PageDown',' '].includes(e.key)){e.preventDefault();go(1)}else if(['ArrowUp','PageUp'].includes(e.key)){e.preventDefault();go(-1)}});
 let ty0=null;
-addEventListener('touchstart',e=>{ty0=e.touches[0].clientY},{passive:true});
-addEventListener('touchmove',e=>{e.preventDefault()},{passive:false});
+addEventListener('touchstart',e=>{ty0=MORE()?null:e.touches[0].clientY},{passive:true});
+addEventListener('touchmove',e=>{if(!MORE())e.preventDefault()},{passive:false});
 addEventListener('touchend',e=>{if(ty0==null)return;const dy=ty0-e.changedTouches[0].clientY;ty0=null;if(Math.abs(dy)>40)go(dy>0?1:-1)},{passive:true});
 await breathe();
 // ===== night city: photo-textured Dhaka streets, real people, many billboard types (injected by make-site.mjs) =====
@@ -1392,6 +1397,8 @@ work.innerHTML='<div class="wh"><span><i>/</i>SELECTED WORK</span></div>'+[...Ar
   '<div class="dots">'+'<i></i>'.repeat(WORKS)+'</div><div class="cue">SCROLL FOR THE NEXT WORK</div>';
 $('stage').appendChild(work);
 const slides=[...work.querySelectorAll('article')],dots=[...work.querySelectorAll('.dots i')];
+// the generated billboard ads, for the scrolling sections after the 3D part (encoded once, on first ask)
+{const art=[];window.__txAdArt=i=>adCanvases[i]?(art[i]=art[i]||adCanvases[i].toDataURL('image/jpeg',.86)):null}
 slides.forEach((el,i)=>el.addEventListener('click',()=>{const D=DET[i];$('mimg').src=adCanvases[i].toDataURL('image/jpeg',.92);$('mn').textContent=String(i+1).padStart(2,'0');$('mt').textContent=NAMES[i];$('ml').textContent=D.loc;
   $('mr').innerHTML=[['SIZE',D.size],['TYPE',D.type],['FACING',D.face],['DAILY REACH',D.reach]].map(r=>'<div><b>'+r[0]+'</b>'+r[1]+'</div>').join('');$('modal').classList.add('on')}));
 function drawWork(sp){
@@ -1553,7 +1560,7 @@ const startSite=()=>{
     ANIM=(now-t0)/1000+T_HANDOFF;
     if(SPOS<0){SPOS=0;pos0=0;from=to=0;tA=-99}
     pos0=lerp(from,to,ease(clamp((ANIM-tA)/dur)));SPOS=pos0;
-    window.frame(tsyn(pos0));requestAnimationFrame(loop);
+    if(!MORE())window.frame(tsyn(pos0));requestAnimationFrame(loop);      // the city is hidden behind the sections: don't render it
   };
   ANIM=T_HANDOFF;lockUntil=T_HANDOFF+1.6;
   requestAnimationFrame(loop);
