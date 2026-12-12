@@ -11,16 +11,34 @@ export function bootWhenIntroDone(): () => void {
   const t0 = Date.now();
   let winAt = 0;
 
+  // The engine module waits on this gate before building the city, so it (and three.js) can be
+  // downloaded while the intro plays without costing the intro any main-thread time.
+  w.__txGate = new Promise<void>((r) => (w.__txGo = r));
+  let engine: Promise<unknown> | null = null;
+  const preload = () => {
+    if (engine) return;
+    engine = import('./engine');
+    // photos the city uses; fetched now so they are in the cache when the build asks for them
+    for (const f of ['people.webp', ...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `prod${i}.webp`), ...[0, 1, 2, 3].map((i) => `shop${i}.jpg`)]) {
+      const img = new Image();
+      (img as any).fetchPriority = 'low';
+      img.src = `/tex/${f}`;
+    }
+  };
+
   const boot = async () => {
     if (booted) return;
     booted = true;
     await import('./fallback');
     if (!w.__txGL) return w.__txFallback('no-webgl');
-    await import('./engine');
+    preload();
+    w.__txGo();
+    await engine;
   };
 
   // fallback.js defines __txGL synchronously on import; make sure it exists before we decide.
   import('./fallback').then(() => {
+    if (w.__txGL) preload();
     if (!frame || q.has('nointro') || q.has('poster')) {
       frame?.remove();
       if (!q.has('poster')) document.documentElement.classList.remove('txi');

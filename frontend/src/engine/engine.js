@@ -8,6 +8,16 @@ import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {Reflector} from 'three/addons/objects/Reflector.js';
 
+// boot.ts imports this module as soon as the page loads, so this code and three.js download while the intro
+// plays; the city itself is only built once boot.ts opens the gate (window.__txGo), as before.
+// the display's own frame interval (16.7 ms at 60 Hz, 33 ms where the browser runs at 30 fps), measured while
+// the light intro plays; the quality guard judges "too slow" against this, not against a fixed 60 Hz budget
+let FRAME_MS=16.7;
+{const ts=[];const tick=n=>{ts.push(n);if(ts.length<31)requestAnimationFrame(tick);else{const d=ts.slice(1).map((t,i)=>t-ts[i]).sort((a,b)=>a-b);FRAME_MS=Math.min(50,Math.max(6,d[d.length>>1]))}};requestAnimationFrame(tick)}
+await (window.__txGate||Promise.resolve());
+// building the city takes over a second of main-thread work: hand the thread back (to the intro's
+// animation, input) between the big sections so it arrives as short slices instead of one long freeze
+const breathe=()=>new Promise(r=>{let done=0;const go=()=>{if(!done){done=1;r()}};requestAnimationFrame(()=>setTimeout(go,0));setTimeout(go,60)});
 const Q=new URLSearchParams(location.search);
 const LOW=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<900)||(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4;window.__LOW=LOW;const PT=innerWidth<innerHeight,VW=PT?540:1920,VH=PT?Math.min(1300,Math.max(860,Math.round(540*innerHeight/innerWidth))):1080;const _s0=Math.min(innerWidth/VW,innerHeight/VH);const W=Math.round(VW*_s0),H=Math.round(VH*_s0);let ANIM=0,SPOS=-1;
 const T=48, RED='#e10600';
@@ -117,6 +127,7 @@ const rc=document.createElement('canvas');rc.width=512;rc.height=1024;
  g.fillStyle='#bbb';g.fillRect(6,0,5,1024);g.fillRect(501,0,5,1024);
 })();
 const rt=new THREE.CanvasTexture(rc);rt.colorSpace=THREE.SRGBColorSpace;rt.wrapT=THREE.RepeatWrapping;rt.repeat.set(1,720/16);rt.anisotropy=16;
+await breathe();
 const road=new THREE.Mesh(new THREE.PlaneGeometry(24,720),new THREE.MeshStandardMaterial({map:rt,roughness:0.5,metalness:0.2}));
 road.rotation.x=-Math.PI/2;road.position.set(0,0,-290);scene.add(road);
 // median
@@ -489,6 +500,7 @@ let ty0=null;
 addEventListener('touchstart',e=>{ty0=e.touches[0].clientY},{passive:true});
 addEventListener('touchmove',e=>{e.preventDefault()},{passive:false});
 addEventListener('touchend',e=>{if(ty0==null)return;const dy=ty0-e.changedTouches[0].clientY;ty0=null;if(Math.abs(dy)>40)go(dy>0?1:-1)},{passive:true});
+await breathe();
 // ===== night city: photo-textured Dhaka streets, real people, many billboard types (injected by make-site.mjs) =====
 const DAY=false;
 const HR=(()=>{let s=4242;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}})();
@@ -517,6 +529,7 @@ const skyM=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:fa
   col=mix(f,col,smoothstep(-.01,.08,d.y));gl_FragColor=vec4(col,1.);
  #include <colorspace_fragment>
  }`});
+await breathe();
 const dome=new THREE.Mesh(new THREE.SphereGeometry(1500,32,20),skyM);hs.add(dome);
 // environment for reflections on paint, glass and wet asphalt: dark sky, warm horizon, lamps
 {const es=new THREE.Scene();const sph=new THREE.Mesh(new THREE.SphereGeometry(100,24,16),new THREE.MeshBasicMaterial({side:THREE.BackSide,map:cvTex(64,256,q=>{const g=q.createLinearGradient(0,0,0,256);g.addColorStop(0,'#05070f');g.addColorStop(.42,'#1a2234');g.addColorStop(.5,'#2e4060');g.addColorStop(.56,'#0e1118');g.addColorStop(1,'#040404');q.fillStyle=g;q.fillRect(0,0,64,256)})}));es.add(sph);
@@ -555,6 +568,7 @@ const frameAt=(x,y,z,tx,tz)=>{const o=new THREE.Object3D();o.position.set(x,y,z)
 const box1=new THREE.BoxGeometry(1,1,1),quad=new THREE.PlaneGeometry(1,1);
 const radial=(inner)=>cvTex(128,128,q=>{const gr=q.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,inner);gr.addColorStop(1,'rgba(0,0,0,0)');q.fillStyle=gr;q.fillRect(0,0,128,128)});
 
+await breathe();
 // ---------- buildings: modelled facades with a real room behind every window (interior mapping) ----------
 // [wall colour, style 0 plaster / 1 brick / 2 glass office / 3 old concrete, bay width, floor height, share of rooms lit]
 const STYLES=[['#6d727c',0,3.4,3.4,.36],['#3e3a3e',1,3.2,3.3,.34],['#1a2534',2,2.6,3.7,.30],['#464c56',3,3.6,3.4,.28],['#80868f',0,3.0,3.3,.32],['#2c3d48',2,2.2,3.6,.22]];
@@ -663,6 +677,7 @@ const LAKE=(()=>{let ls=77;const LR=()=>{ls=(ls*1664525+1013904223)>>>0;return l
    for(let i=0;i<70;i++){const x=LR()*256,w=2+LR()*4,len=20+LR()*90,warm=LR()<.55;q.fillStyle=warm?'rgba(255,190,110,'+(.15+LR()*.3)+')':'rgba(150,190,255,'+(.12+LR()*.25)+')';q.fillRect(x,LR()*256,w,len)}});
  const m=new THREE.Mesh(new THREE.CircleGeometry(1,40),new THREE.MeshBasicMaterial({map:tx,color:0xbfd0ea}));m.rotation.x=-Math.PI/2;m.rotation.z=ang+Math.PI/2;m.scale.set(112,50,1);m.position.set(c.x,.18,c.z);hs.add(m);
  return{x:c.x,z:c.z,ang}})();
+await breathe();
 {const slab=inst(box1,new THREE.MeshStandardMaterial({color:0x8d8578,roughness:.9}),3600),rail=inst(box1,new THREE.MeshStandardMaterial({color:0x2c2a28,roughness:.4,metalness:.8}),9000),
   ac=inst(box1,new THREE.MeshStandardMaterial({color:0x8f939a,roughness:.6}),1600),shade=inst(box1,new THREE.MeshStandardMaterial({color:0x8a8e96,roughness:.85}),15000),cornice=inst(box1,new THREE.MeshStandardMaterial({color:0x767b85,roughness:.8}),1400),pipe=inst(box1,new THREE.MeshStandardMaterial({color:0x5c564d,roughness:.7}),1400);
  const place=(offMin,offSpan,count,hf,near)=>{let n=0,tries=0;while(n<count&&tries++<count*30){const i=Math.floor(HR()*NS),side=HR()<.5?-1:1,w=9+HR()*13,dp=9+HR()*13,off=offMin+Math.max(w,dp)*.5+HR()*offSpan;
@@ -691,8 +706,8 @@ const LAKE=(()=>{let ls=77;const LR=()=>{ls=(ls*1664525+1013904223)>>>0;return l
        for(const s of [-.47,.43])at(pipe,w/2+.14,h/2,s*dp,.14,h,.14)}
      else for(let z=-dp/2;z<=dp/2;z+=STYLES[k][2]*1.5)at(pipe,w/2+.22,h/2,z,.4,h,.12)}
    n++}};
- place(24,6,330,()=>HR()<.12?36+HR()*30:11+HR()*22,true);
- place(44,60,420,()=>HR()<.14?48+HR()*55:12+HR()*28);
+ place(24,6,330,()=>HR()<.12?36+HR()*30:11+HR()*22,true);await breathe();
+ place(44,60,420,()=>HR()<.14?48+HR()*55:12+HR()*28);await breathe();
  place(100,170,420,()=>HR()<.12?55+HR()*70:12+HR()*32);
 }
 {const pos=[],col=[];for(let i=0;i<4200;i++){const k=Math.floor(HR()*NS),nv=nrm(ST[k]),off=(HR()<.5?-1:1)*(26+HR()*HR()*240),p=SP[k].clone().addScaledVector(nv,off);
@@ -710,6 +725,7 @@ const LAKE=(()=>{let ls=77;const LR=()=>{ls=(ls*1664525+1013904223)>>>0;return l
   if(h>34){at(mast,-w*.2,3,dp*.18,1,1,1);bp.push(x-w*.2*c,h+6.2,z+w*.2*sn)}});
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(bp,3));hs.add(new THREE.Points(g,new THREE.PointsMaterial({color:new THREE.Color(2.2,.15,.1),size:.8})))}
 
+await breathe();
 // ---------- shop fronts: Bangla sign boards over real, lit shop interiors ----------
 const inView=(i,side)=>BU.some((u,n)=>{const d=(u-i/NS)*BL;return SPEC[n].lat===0?d>-4&&d<14:side===(n%2?-1:1)&&d>-12&&d<54});
 {const SIGNS=[['মিষ্টি ঘর','#7d1218'],['নিউ ফার্মেসি','#11512f'],['ফ্যাশন হাউজ','#1f2658'],['কাচ্চি ভাই ভাই','#6a3105'],['মোবাইল সেন্টার','#06476c'],['বই বিতান','#d8d2c4'],['ELECTRONICS','#15171c'],['রাজধানী ক্লথ','#5c0d30']];
@@ -757,6 +773,7 @@ const lampTops=[];
   const warm=side<0?new THREE.Color(.72,.78,.8):new THREE.Color(.55,.68,.92);
   for(let j=0;j<7;j++){const r=2+HR()*1.8;add(leaf,p.x+(HR()-.5)*2.2,4.1+HR()*2.2,p.z+(HR()-.5)*2.2,HR()*Math.PI,r,r,1,warm.clone().multiplyScalar(.7+HR()*.6))}}}
 
+await breathe();
 // ---------- people: photographed pedestrians, standing cards that turn to the camera ----------
 const PN2=520,peopleT=photo('tex/people.webp');
 const pGeo=new THREE.PlaneGeometry(1,1);pGeo.translate(0,.5,0);
@@ -909,6 +926,7 @@ const adArt=(i,w,h)=>{const t=new THREE.CanvasTexture(creative(document.createEl
 for(let i=0;i<9;i++){creative(adCanvases[i],i,1024,512);adTex[i].needsUpdate=true}
 document.querySelectorAll('#cards .card img').forEach((img,k)=>{img.src=adCanvases[k+1].toDataURL('image/jpeg',.9);const s=img.parentElement.querySelector('.lb span');if(s)s.textContent=s.textContent.replace(/\d+\s*×\s*\d+ FT/,DET[k+1].size.replace(/ × /,'×'))});
 
+await breathe();
 // ======================= BILLBOARDS =======================
 const black=new THREE.MeshStandardMaterial({color:0x0a0a0c,roughness:.5,metalness:.6});
 const steel=new THREE.MeshStandardMaterial({color:0x8b8d94,emissive:0x1c1c20,roughness:.38,metalness:.85,envMapIntensity:1.4});
@@ -1035,6 +1053,7 @@ const vMats=vTex.map(t=>adMat(t,.3)),hMats=adTex.map(t=>adMat(t,.3));
    const c=Math.cos(b.ry),sn=Math.sin(b.ry),lx=b.side*(b.w/2+.82),x=b.x+lx*c,z=b.z-lx*sn,hh=Math.min(b.h-6,b.dp*1.7),ww=hh/2,y=b.h-1.2-hh/2;
    const M=frameAt(x,y,z,x+b.side*c,z-b.side*sn);part(faces[n%8],M,0,0,.06,ww,hh,1);part(frameM,M,0,0,-.06,ww+.3,hh+.3,.1);
    for(const s of [-.28,.28]){part(beam,M,s*ww,hh/2+.4,.5,.06,.06,1.1);part(lampBox,M,s*ww,hh/2+.4,1.1,.7,.18,.3)}n++}}
+await breathe();
 // ---- 4. overhead gantries spanning the road ----
 const GANT=[.145,.415,.72];
 GANT.forEach((u,i)=>{const p=path.getPointAt(u),t=path.getTangentAt(u),M=frameAt(p.x,0,p.z,p.x-t.x,p.z-t.z);
@@ -1117,6 +1136,7 @@ const tyre=new THREE.MeshStandardMaterial({color:0x08080a,roughness:.85}),trimM=
   for(let i=0;i<26;i++){const a=HR()*Math.PI*2;card(2+HR()*9,1+HR()*3,[[3,3.4,4.5],[4,3,2],[1,2,4],[4.5,.8,.6]][i%4],Math.cos(a)*55,1+HR()*9,Math.sin(a)*55)}
   const pm=new THREE.PMREMGenerator(renderer),tex=pm.fromScene(es,.004).texture;pm.dispose();
   paint.envMap=glassM.envMap=chromeM.envMap=tex;paint.envMapIntensity=1.5;paint.roughness=.22;paint.metalness=.65;glassM.envMapIntensity=1.7;chromeM.envMapIntensity=1.6}
+await breathe();
 const headM=glow(2.7,2.95,3.5),tailM=glow(5.5,.16,.07),cabinM=glow(1.7,1.35,.8);
 const BUS=(()=>{const body=loft([[-5.25,1.05,.62,3.05,3.18],[-5.0,1.27,.5,3.2,3.38],[-2,1.29,.48,3.22,3.42],[2.5,1.29,.48,3.22,3.42],[4.8,1.27,.5,3.12,3.34],[5.25,1.1,.66,2.8,3.0]],bodyRing,24);
   const win=[],lit=[];for(let k=0;k<8;k++){const z=-4.2+k*1.12;for(const s of [-1,1]){win.push([bx_(.04,1.05,.98),s*1.292,2.22,z]);lit.push([bx_(.02,.12,.8),s*1.318,2.62,z])}}
@@ -1270,6 +1290,7 @@ function loopPose(time){
   const {Q,N,dt,dur,t0}=TRACK,t=(((time+t0)%dur)+dur)%dur,i=Math.floor(t/dt)%N,g=t/dt-Math.floor(t/dt),A=Q[i],B=Q[(i+1)%N];
   const pos=A.pos.clone().lerp(B.pos,g),wr=x=>Math.atan2(Math.sin(x),Math.cos(x)),y=A.yaw+wr(B.yaw-A.yaw)*g,p=lerp(A.pit,B.pit,g),w=lerp(A.w,B.w,g);
   return{pos,look:pos.clone().add(V(Math.sin(y)*Math.cos(p),Math.sin(p),Math.cos(y)*Math.cos(p)).multiplyScalar(60)),fov:lerp(fovL,fovC,w),u:A.u,dir:A.dir,cine:A.cine,roll:lerp(A.roll,B.roll,g),yaw:y,pitch:p}}
+await breathe();
 // high above the city, slowly circling: what is seen through the X
 const SKYC=path.getPointAt(.09),DIVE=5.2;
 const skyPose=t=>{const a=2.2+t*.05;return{pos:V(SKYC.x+Math.cos(a)*185,178,SKYC.z+Math.sin(a)*185),look:V(SKYC.x,6,SKYC.z),fov:PT?80:56}};
@@ -1446,20 +1467,30 @@ const zEl=$('wxzone'),zTx=zEl.querySelector('text');let zi=-1,zAt=-9;
 // bars + "next stop" live outside #wx so they stay while the hero UI leaves
 $('stage').appendChild($('wxbar0'));$('stage').appendChild($('wxbar1'));$('stage').appendChild($('wxnext'));
 const prevP=V(0,0,0);let prevA=0,vel=0,cardI=-1;
-// if the machine cannot keep up, drop the reflection first, then render a little softer
-let qLast=0,qSum=0,qN=0,qStep=0;
-function autoQuality(){const now=performance.now(),d=now-qLast;qLast=now;if(ANIM<6||d>250||d<=0||qStep>1)return;qSum+=d;if(++qN<45)return;
-  const avg=qSum/qN;qSum=qN=0;if(avg<27)return;
-  if(qStep===0&&mirror){mirror.visible=false;roadM.transparent=false;roadM.opacity=1;roadM.depthWrite=true;roadM.needsUpdate=true}
-  else{const pr=renderer.getPixelRatio()*.72;renderer.setPixelRatio(pr);composer.setPixelRatio(pr);qStep=1}qStep++}
+// one broken (not-a-number) pixel would be smeared by the glow over the whole picture and black it out.
+// Patched once here, before the shaders are warmed up: doing it per frame grew the shader and recompiled it every frame.
+{const m=bloom.materialHighPassFilter,was=m.fragmentShader,now=was.replace(/(vec4\s+texel\s*=\s*texture2D\(\s*tDiffuse\s*,\s*vUv\s*\)\s*;)/,'$1 if(any(isnan(texel.rgb))||any(isinf(texel.rgb)))texel.rgb=vec3(0.0); texel.rgb=clamp(texel.rgb,vec3(0.0),vec3(60.0));');
+ if(now===was)console.warn('bloom guard not applied');else{m.fragmentShader=now;m.needsUpdate=true}}
+// if the machine cannot keep up, drop the reflection first, then render a little softer.
+// The first seconds after the handover (shader / texture warm-up) are ignored, a drop needs two slow
+// windows in a row, and the sharpness comes back (at most twice) once frames keep up with the display again.
+// "Slow" is relative to the display's own frame interval (FRAME_MS): 27 ms at 60 Hz, as before, but a browser
+// that runs at 30 fps is not mistaken for a slow machine.
+let qLast=0,qSum=0,qN=0,qStep=0,qSlow=0,qFast=0,qBack=0;const qPR=renderer.getPixelRatio();
+const qSetPR=pr=>{renderer.setPixelRatio(pr);composer.setPixelRatio(pr)};
+function autoQuality(){const now=performance.now(),d=now-qLast;qLast=now;if(ANIM<T_HANDOFF+4||d>250||d<=0)return;qSum+=d;if(++qN<60)return;
+  const avg=qSum/qN;qSum=qN=0;
+  if(avg>=FRAME_MS*1.6){qFast=0;if(++qSlow<2)return;qSlow=0;
+    if(qStep===0&&mirror){mirror.visible=false;roadM.transparent=false;roadM.opacity=1;roadM.depthWrite=true;roadM.needsUpdate=true;qStep=1}
+    else if(qStep<2){qSetPR(qPR*.72);qStep=2}
+    return}
+  qSlow=0;
+  if(qStep===2&&avg<=FRAME_MS*1.15&&qBack<2&&++qFast>=3){qSetPR(qPR);qStep=1;qFast=0;qBack++}}
 window.__droneUpdate=()=>{
   autoQuality();
   const sp=Math.max(0,SPOS),moving=sp%1>.002&&sp%1<.998,f=sp%1;
   renderPass.scene=hs;renderPass.camera=camera;grade.enabled=true;wxFade.style.opacity=0;
   bloom.strength=.22;renderer.toneMappingExposure=1.2;
-// one broken (not-a-number) pixel would be smeared by the glow over the whole picture and black it out
-{const m=bloom.materialHighPassFilter,was=m.fragmentShader,now=was.replace(/(vec4\s+texel\s*=\s*texture2D\(\s*tDiffuse\s*,\s*vUv\s*\)\s*;)/,'$1 if(any(isnan(texel.rgb))||any(isinf(texel.rgb)))texel.rgb=vec3(0.0); texel.rgb=clamp(texel.rgb,vec3(0.0),vec3(60.0));');
- if(now===was)console.warn('bloom guard not applied');m.fragmentShader=now;m.needsUpdate=true}
   const live=livePose();
   if(sp<.002&&live.roll)camera.rotateZ(live.roll);
   // clearer, brighter air when high above the city
@@ -1535,7 +1566,29 @@ else{
   let leaving=false,warm=false,liveAt=0,diveAt=0,focused=null;
   // compile the city's shaders in the background
   renderer.setRenderTarget(composer.readBuffer);                       // same program variants as the real frames
-  (renderer.compileAsync?renderer.compileAsync(hs,camera):Promise.resolve()).catch(()=>{}).then(()=>{warm=true});
+  // plus the glow's bright-pass filter: it is not part of the scene, and its NaN guard alone takes ~1 s
+  // to link on some drivers (ANGLE / Direct3D), which otherwise lands on the first visible frame
+  // (a quad without normals, like the pass's own full-screen quad, so the compiled program is the one it will ask for)
+  const quadG=new THREE.PlaneGeometry(2,2);quadG.deleteAttribute('normal');
+  const passes=new THREE.Scene();passes.add(new THREE.Mesh(quadG,bloom.materialHighPassFilter));
+  // Some drivers (ANGLE / Direct3D) still finish each shader on its first real draw, which made the first
+  // visible frame ~1 s long. So draw one object per shader into the offscreen buffer, a few shaders per
+  // slice with a breather in between, before the city is allowed to start.
+  const warmDraw=async()=>{
+    const reps=new Map(),all=[];
+    hs.traverseVisible(o=>{if(!(o.isMesh||o.isPoints||o.isLine||o.isSprite))return;all.push(o);
+      if(o===mirror||(o.isInstancedMesh&&o.count===0))return;            // the mirror re-renders everything; empty sets draw nothing
+      const m=Array.isArray(o.material)?o.material.map(x=>x.uuid).join():o.material.uuid;
+      const k=m+'|'+(o.isInstancedMesh?1:0)+(o.instanceColor?1:0)+'|'+Object.keys(o.geometry.attributes).join();
+      if(!reps.has(k))reps.set(k,o)});
+    const keep=all.map(o=>[o,o.visible,o.frustumCulled]),list=[...reps.values()];
+    try{for(let i=0;i<list.length;i+=6){
+      all.forEach(o=>o.visible=false);list.slice(i,i+6).forEach(o=>{o.visible=true;o.frustumCulled=false});
+      renderer.setRenderTarget(composer.readBuffer);renderer.render(hs,camera);renderer.setRenderTarget(null);
+      await breathe()}}
+    finally{keep.forEach(([o,v,fc])=>{o.visible=v;o.frustumCulled=fc})}};
+  (renderer.compileAsync?Promise.all([renderer.compileAsync(hs,camera),renderer.compileAsync(passes,camera)]):Promise.resolve())
+    .then(warmDraw).catch(()=>{}).then(()=>{warm=true});
   renderer.setRenderTarget(null);
   const leave=()=>{if(leaving)return;leaving=true;
     lockUntil=ANIM+2.6;root.classList.add('txin');root.classList.remove('txi');
