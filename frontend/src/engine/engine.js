@@ -502,6 +502,8 @@ const hs=new THREE.Scene();hs.fog=new THREE.FogExp2(new THREE.Color('#0a0e16'),.
 const hcam=new THREE.PerspectiveCamera(68,VW/VH,.5,3000);
 hs.add(new THREE.HemisphereLight(0x56688f,0x14181f,1.5));
 const moon=new THREE.DirectionalLight(0xaab6d8,.55);moon.position.set(-80,120,60);hs.add(moon);
+// sodium street-light spill: warm light on everything that faces up (roads, roofs, canopies), cool moon from above
+hs.add(new THREE.HemisphereLight(0xffa458,0x000000,.34));
 // sky: deep blue-grey with the warm haze a big city throws up from below, thin cloud and a few stars
 const skyM=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{t:{value:0},f:{value:new THREE.Color('#0a0e16')}},
  vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -540,7 +542,14 @@ let mirror=null;
 if(wet){const r=mirror=new Reflector(new THREE.PlaneGeometry(1100,1100),{textureWidth:Math.round(VW*.4),textureHeight:Math.round(VH*.4),color:0x66707f,clipBias:.003});r.rotation.x=-Math.PI/2;r.position.set(-231,-.08,153);hs.add(r)}
 const asphalt=cvTex(256,256,q=>{q.fillStyle='#8c8884';q.fillRect(0,0,256,256);for(let i=0;i<5200;i++){const v=Math.floor(70+HR()*130);q.fillStyle=`rgba(${v},${v},${v},.8)`;q.fillRect(HR()*256,HR()*256,1+HR()*2.5,1+HR()*2.5)}for(let i=0;i<26;i++){q.fillStyle=`rgba(20,18,16,${HR()*.25})`;q.beginPath();q.ellipse(HR()*256,HR()*256,6+HR()*26,14+HR()*60,0,0,7);q.fill()}});
 asphalt.wrapS=asphalt.wrapT=THREE.RepeatWrapping;
-const roadM=new THREE.MeshStandardMaterial({color:0x2b313b,emissive:0x03050a,map:asphalt,roughness:.34,metalness:.35,envMapIntensity:1.5,transparent:wet,opacity:wet?.8:1,depthWrite:!wet});ribbon(0,30,0,roadM);
+// wet-road detail: patchy gloss (puddles, polished tyre tracks, dry repairs) driven by its own PRNG so the city layout is unchanged
+const WR=(()=>{let k=987654321;return()=>{k=(k*1664525+1013904223)>>>0;return k/4294967296}})();
+const roadRough=cvTex(256,256,q=>{q.fillStyle='rgb(128,128,128)';q.fillRect(0,0,256,256);
+ for(let i=0;i<34;i++){const x=WR()*256,y=WR()*256,r=10+WR()*34,wet=WR()<.55,v=wet?48+WR()*40:165+WR()*45,g=q.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(${v|0},${v|0},${v|0},.9)`);g.addColorStop(1,`rgba(${v|0},${v|0},${v|0},0)`);q.fillStyle=g;q.fillRect(x-r,y-r,2*r,2*r)}
+ for(const tx of [58,94,162,198]){q.fillStyle='rgba(70,70,70,.35)';q.fillRect(tx,0,12,256)}
+ for(let i=0;i<2600;i++){const v=100+WR()*70|0;q.fillStyle=`rgba(${v},${v},${v},.25)`;q.fillRect(WR()*256,WR()*256,1.5,1.5)}});
+roadRough.colorSpace=THREE.NoColorSpace;roadRough.wrapS=roadRough.wrapT=THREE.RepeatWrapping;roadRough.repeat.set(.28,.28);
+const roadM=new THREE.MeshStandardMaterial({color:0x2b313b,emissive:0x03050a,map:asphalt,roughnessMap:roadRough,bumpMap:asphalt,bumpScale:.3,roughness:.62,metalness:.35,envMapIntensity:1.5,transparent:wet,opacity:wet?.8:1,depthWrite:!wet});ribbon(0,30,0,roadM);
 const lineM=new THREE.MeshStandardMaterial({color:0xb9b4a8,roughness:.45});
 ribbon(-1.3,.2,.04,lineM);ribbon(1.3,.2,.04,lineM);ribbon(-7,.22,.04,lineM,10);ribbon(7,.22,.04,lineM,10);ribbon(-13.4,.24,.04,lineM);ribbon(13.4,.24,.04,lineM);
 const walkM=new THREE.MeshStandardMaterial({color:0x3a4049,emissive:0x030508,map:asphalt,roughness:.85});ribbon(-18.4,6,.3,walkM);ribbon(18.4,6,.3,walkM);
@@ -585,6 +594,10 @@ function facadeMat(k){
   bool office=uStyle>1.5&&uStyle<2.5;
   vec3 wall=uWall*tint;
   wall*=.82+.3*vn(vec2(u,y)*.35+vSeed*40.)-.16*vn(vec2(u*2.6,y*.22)+vSeed*9.);
+  float stk=vn(vec2(u*2.1,y*.05)+vSeed*30.);wall*=1.-.30*smoothstep(.5,.92,stk)*smoothstep(3.,16.,y);
+  wall*=1.-.38*exp(-y/7.);
+  float pt=vn(vec2(u,y)*.16+vSeed*61.);wall=mix(wall,wall*vec3(.78,.74,.72),smoothstep(.62,.74,pt));
+  wall*=1.-.22*smoothstep(.55,.9,vn(vec2(u*.5,y*.5)+vSeed*7.))*step(uStyle,.5);
   if(uStyle>.5&&uStyle<1.5){vec2 b=vec2(u/.62+.5*step(.5,fract(y/.5)),y/.25);vec2 bf=fract(b);float mortar=max(step(bf.x,.06),step(bf.y,.12));
    wall*=mix(.85+.3*h21(floor(b)),1.55,mortar*(1.-smoothstep(.15,.5,fwidth(b.x))));}
   float sun=.7+.45*max(0.,dot(normalize(vec3(n.x,0.,n.z)),normalize(vec3(-.6,0,.75))));
