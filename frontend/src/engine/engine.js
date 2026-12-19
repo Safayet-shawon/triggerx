@@ -1323,7 +1323,7 @@ slides.forEach((el,i)=>el.addEventListener('click',()=>{const D=DET[i];$('mimg')
 function drawWork(sp){
   const k=sm(0,1,clamp(sp-9));wash.style.opacity=k;work.style.opacity=k;work.style.visibility=k>.01?'visible':'hidden';
   if(k<=.01)return;
-  work.querySelector('.cue').textContent=sp>15.5?'SCROLL TO AIRPORTS →':'SCROLL FOR THE NEXT WORK';
+  work.querySelector('.cue').textContent=sp>15.5?'SCROLL TO EXPLORE →':'SCROLL FOR THE NEXT WORK';
   const at=clamp(sp-10,0,WORKS-1),step=PT?500:960;
   slides.forEach((el,i)=>{const d=i-at,a=Math.min(1,Math.abs(d));el.style.transform=`translateX(${-d*step+(1-k)*-160}px) scale(${1-.16*a})`;el.style.opacity=clamp(1-.55*Math.abs(d));el.style.pointerEvents=a<.5&&k>.9?'auto':'none';el.style.zIndex=String(10-Math.round(Math.abs(d)))});
   dots.forEach((el,i)=>el.classList.toggle('on',i===Math.round(at)));
@@ -1373,7 +1373,7 @@ document.head.appendChild(css);
 const wxFade=document.createElement('div');wxFade.id='wxfade';$('stage').appendChild(wxFade);
 const wx=document.createElement('div');wx.id='wx';
 const para=x=>`M${x} 190 L${x+92} 30 L${x+182} 30 L${x+90} 190 Z`;
-wx.innerHTML=`<div class="top"></div><div id="wxloc">DHAKA - GULSHAN</div><div id="wxlogo">TRIGGER<span>&#10005;</span></div><button id="airbtn">AIRPORTS →</button><button id="wxbtn">WORK<i></i></button>
+wx.innerHTML=`<div class="top"></div><div id="wxloc">DHAKA - GULSHAN</div><div id="wxlogo">TRIGGER<span>&#10005;</span></div><button id="airbtn">EXPLORE →</button><button id="wxbtn">WORK<i></i></button>
 <svg id="wxzone" viewBox="0 0 900 220"><path d="${para(70)}"/><path d="${para(300)}"/><path d="${para(530)}"/><text x="450" y="146" text-anchor="middle">GULSHAN</text></svg>
 <div id="wxinfo"><div id="wxhead">OWN THE <b>SKYLINE</b></div><div id="wxsub">BILLBOARD DESIGN &amp; INSTALLATION · BANGLADESH</div><div id="wxstats"><div><b>8</b>CITY SITES</div><div><b>7</b>AIRPORTS</div><div><b>BD</b>OUTDOOR MEDIA</div></div><div id="wxno">TX 1</div><div id="wxname"></div></div><canvas id="wxmap" width="460" height="460"></canvas><div id="wxcard"><div class="h">NOW PASSING</div><div class="n" id="wxcn"></div><div class="l" id="wxcl"></div><div class="r"><div>SIZE<b id="wxcs"></b></div><div>REACH<b id="wxcr"></b></div></div></div><div id="wxbar0"></div><div id="wxbar1"></div><div id="wxnext"><span>NEXT STOP</span><b id="wxnn"></b><i><em id="wxnp"></em></i></div><div id="wxcue">SCROLL TO EXPLORE</div>`;
 $('stage').appendChild(wx);
@@ -1483,7 +1483,7 @@ const startSite=()=>{
   let t0=performance.now(),previous=t0;
   const loop=(now)=>{
     // Suspend the GPU-heavy city while the full-screen gallery covers it.
-    const paused=networkOpen()&&!document.getElementById('txintro');
+    const paused=networkOpen();
     t0+=Math.max(0,now-previous-(paused?0:120));
     previous=now;
     if(paused){requestAnimationFrame(loop);return}

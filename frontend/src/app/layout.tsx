@@ -3,7 +3,7 @@ import './globals.css';
 
 export const metadata: Metadata = {
   title: 'TRIGGER X — Billboard Design & Installation',
-  description: 'Billboard design and installation across Dhaka, Bangladesh.',
+  description: 'Outdoor advertising across Dhaka and seven airports in Bangladesh.',
 };
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover' };
 

@@ -1,0 +1,734 @@
+#network {
+  --red: #ff382b;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  max-width: none;
+  max-height: none;
+  width: 100%;
+  height: 100%;
+  background: #040408;
+  color: #fff;
+  font:
+    500 15px Archivo,
+    Arial,
+    sans-serif;
+  overflow: hidden;
+}
+#network[open] {
+  display: block !important;
+  animation: land 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+#network::backdrop {
+  background: transparent;
+}
+html.txi #network[open],
+html.txi #network[open] * {
+  visibility: visible !important;
+}
+#network * {
+  box-sizing: border-box;
+}
+#network em {
+  color: var(--red);
+  font-style: normal;
+}
+#network header,
+#network nav {
+  position: absolute;
+  left: 5%;
+  right: 5%;
+  height: 11%;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 600 11px monospace;
+  letter-spacing: 0.14em;
+}
+#network header {
+  top: 0;
+  border-bottom: 1px solid #ffffff44;
+}
+#network strong {
+  font:
+    900 20px Archivo,
+    Arial;
+  letter-spacing: -0.06em;
+}
+#network nav {
+  bottom: 0;
+  border-top: 1px solid #ffffff44;
+}
+#network button {
+  font: inherit;
+  color: inherit;
+  text-transform: uppercase;
+  letter-spacing: inherit;
+  background: none;
+  padding: 12px 0;
+  border: 0;
+  cursor: pointer;
+}
+#network nav button {
+  color: #bbb;
+  position: relative;
+}
+#network button:is(:hover, [aria-current='true']),
+#network nav button:last-child {
+  color: white;
+}
+#network button[aria-current='true']:before {
+  content: '';
+  position: absolute;
+  top: 0;
+  height: 3px;
+  background: var(--red);
+  width: 100%;
+}
+#network .routes {
+  height: 100%;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  outline: none;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+}
+#network section {
+  position: relative;
+  isolation: isolate;
+  height: 100%;
+  scroll-snap-align: start;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  padding: 0 5%;
+  background: #101011;
+}
+.runway {
+  position: absolute;
+  inset: 0 0 0 20%;
+  background: center/cover;
+  z-index: -2;
+}
+#network section:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, #080511 20%, #080511b5 37%, transparent 66%),
+    linear-gradient(#090909c9, transparent 30%, transparent 52%, #080809ed 95%);
+}
+#network small,
+#network aside {
+  font: 600 clamp(10px, 1vw, 14px) monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+}
+#network small {
+  display: block;
+  color: #ff5244;
+}
+#network aside {
+  position: absolute;
+  right: 5%;
+  bottom: 15%;
+  color: #dadada;
+  font-size: 10px;
+}
+#network h2 {
+  margin: 0.08em 0 0.12em -0.055em;
+  font-size: min(23vw, 33vh);
+  font-weight: 900;
+  line-height: 0.86;
+  letter-spacing: -0.09em;
+}
+#network h3 {
+  margin: 0;
+  font-size: clamp(20px, 2vw, 36px);
+  letter-spacing: -0.04em;
+  max-width: 19em;
+}
+#network p {
+  color: #c2c2c3;
+  max-width: 26em;
+  line-height: 1.5;
+  margin: 1em 0 0;
+}
+#network .profile {
+  justify-content: space-between;
+  background:
+    linear-gradient(#080808ab, #080808ed),
+    url(/airports/CITY.webp) center/cover;
+}
+#network .profile h2 {
+  font-size: min(10vw, 19vh);
+}
+.tiles {
+  width: 45%;
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.tiles article,
+#network .tiles button {
+  padding: clamp(15px, 2vw, 40px);
+  background: #292929;
+}
+#network .tiles h3 {
+  margin: 0.5em 0;
+}
+#network .tiles button:first-child {
+  border-radius: 0 5vw 0 0;
+  background: #dededb;
+  color: #111;
+}
+#network .tiles button:nth-child(2) {
+  background: #ec2b1d;
+  border-radius: 0 0 0 4vw;
+}
+#network .tiles button:last-child {
+  align-self: center;
+  border-radius: 100px;
+  color: white;
+  text-decoration: none;
+  text-align: center;
+  border: 1px solid #888;
+}
+#network .tiles button:last-child:hover {
+  background: #d12a20;
+}
+@keyframes land {
+  from {
+    clip-path: polygon(0 100%, 100% 80%, 100% 100%, 0 100%);
+  }
+  to {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  }
+}
+@keyframes drift {
+  from {
+    transform: translateY(-5%) scale(1.11);
+  }
+  to {
+    transform: translateY(5%) scale(1.11);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(45px) skewY(4deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@supports (animation-timeline: view()) {
+  #network section {
+    view-timeline-name: --page;
+  }
+  .runway {
+    animation: drift linear both;
+    animation-timeline: --page;
+  }
+  .manifest > *,
+  .tiles > * {
+    animation: rise linear both;
+    animation-timeline: --page;
+    animation-range: entry 15% entry 90%;
+  }
+  .manifest h2,
+  .tiles :nth-child(even) {
+    animation-range: entry 28% entry 100%;
+  }
+}
+@media (max-width: 760px) {
+  #network header span,
+  #network aside {
+    display: none;
+  }
+  #network nav {
+    letter-spacing: 0;
+    font-size: 10px;
+  }
+  #network .runway {
+    inset: 0 0 25%;
+  }
+  #network section:after {
+    background: linear-gradient(#000a, transparent 30%, #10101177 44%, #101011 75%);
+  }
+  #network section {
+    align-items: end;
+    padding-bottom: 16vh;
+  }
+  #network h2 {
+    font-size: 29vw;
+  }
+  #network p {
+    font-size: 14px;
+  }
+  #network .profile {
+    flex-direction: column;
+    align-items: start;
+    justify-content: center;
+    gap: 3vh;
+    padding-bottom: 0;
+  }
+  #network .profile h2 br {
+    display: none;
+  }
+  #network .profile h2 em {
+    margin-left: 0.2em;
+  }
+  .tiles {
+    width: 100%;
+    font-size: 12px;
+  }
+  .tiles article,
+  #network .tiles button {
+    padding: 12px;
+  }
+  #network .tiles h3 {
+    font-size: 17px;
+    margin: 0.25em 0;
+  }
+}
+@media (max-height: 560px) {
+  #network section {
+    align-items: center;
+    padding-bottom: 0;
+  }
+  #network .profile {
+    flex-direction: row;
+    align-items: center;
+  }
+  #network h2 {
+    font-size: 22vh;
+  }
+  #network p,
+  .tiles {
+    font-size: 11px;
+  }
+  .tiles {
+    min-width: 48%;
+    line-height: 1.1;
+  }
+  .tiles article,
+  #network .tiles button {
+    padding: 7px;
+  }
+  #network .tiles h3 {
+    font-size: 14px;
+  }
+  #network aside {
+    display: none;
+  }
+}
+#network .tiles button {
+  text-align: left;
+  text-transform: none;
+  letter-spacing: normal;
+  font:
+    14px/1.4 Arial,
+    sans-serif;
+  transition: transform 0.3s;
+}
+#network .tiles button:hover {
+  transform: rotate(-3deg) scale(1.03);
+}
+#network .tiles h3 {
+  font-family: Archivo, Arial;
+}
+#network .tiles button:nth-child(2) h3 {
+  font-size: min(4vw, 8vh);
+}
+#network section:not(.airport):after {
+  display: none;
+}
+#network .routes {
+  position: relative;
+  --travel: 0;
+}
+#network .passage {
+  transform: translateY(calc(var(--travel) * 100%));
+  justify-content: center;
+  text-align: center;
+  background: #030309;
+  pointer-events: none;
+}
+.led {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+}
+.signal {
+  transform: scale(calc(1 + var(--travel) * 3));
+  opacity: calc(1 - var(--travel) * 2.4);
+  text-shadow:
+    0 2px 22px #000,
+    0 0 50px #000;
+  position: relative;
+}
+.signal:before {
+  content: '';
+  position: absolute;
+  inset: -40%;
+  z-index: -1;
+  background: radial-gradient(ellipse, #04020b 16%, #04020be8 38%, transparent 70%);
+}
+#network .signal h2 {
+  font-size: min(10vw, 17vh);
+  letter-spacing: -0.078em;
+  margin: 0.17em auto;
+}
+#network .signal small {
+  color: white;
+  letter-spacing: 0.36em;
+}
+#network .signal p {
+  color: white;
+  max-width: none;
+  margin: 0;
+}
+#network .enter {
+  position: absolute;
+  bottom: 14%;
+  padding: 1em 1.6em;
+  pointer-events: auto;
+  text-transform: uppercase;
+  font: 600 11px monospace;
+  letter-spacing: 0.14em;
+  background: #080810ea;
+  border: 1px solid #ffffff40;
+  border-radius: 4em;
+}
+#network .profile {
+  clip-path: inset(calc((1 - var(--travel)) * 49%) calc((1 - var(--travel)) * 49%));
+  transform: translateY(calc((var(--travel) - 1) * 100%));
+  background: radial-gradient(ellipse at 78% 80%, #271565, transparent 49%), #090910;
+}
+#network .capital {
+  background:
+    linear-gradient(90deg, #050316cc, transparent 75%),
+    linear-gradient(transparent 55%, #080519 96%),
+    url(/airports/CITY.webp) center/cover;
+}
+#network .capital h2 {
+  font-size: min(17vw, 26vh);
+}
+#network .capital p {
+  color: white;
+  text-shadow: 0 2px 4px black;
+}
+.districts {
+  position: absolute;
+  bottom: 15%;
+  left: 5%;
+  right: 5%;
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+}
+.districts span {
+  font-size: clamp(14px, 1.6vw, 32px);
+  letter-spacing: -0.04em;
+}
+.districts b {
+  font: 12px monospace;
+  color: #ff5949;
+  display: block;
+  margin-bottom: 6px;
+}
+#network .hub,
+#network .studio {
+  justify-content: space-between;
+  gap: 4vw;
+}
+#network .hub {
+  background: linear-gradient(120deg, #06154c, #153fe3 75%, #466bff);
+}
+#network .hub h2,
+#network .studio h2 {
+  font-size: min(11vw, 19vh);
+}
+#network .hub small,
+#network .hub p {
+  color: white;
+}
+.departures {
+  width: 40%;
+}
+#network .departures button {
+  display: grid;
+  grid-template-columns: 24% 1fr auto;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  border-top: 1px solid #ffffff55;
+  padding: 1.7vh 0;
+  font:
+    600 clamp(12px, 1.55vw, 30px) Archivo,
+    Arial;
+  transition:
+    padding 0.3s,
+    background 0.3s;
+}
+#network .departures button:hover,
+#network .departures button:focus-visible {
+  background: #ff382b;
+  padding-inline: 4%;
+}
+.departures b,
+.departures i {
+  font: normal 1em monospace;
+}
+#network .studio {
+  background: radial-gradient(circle at 4% 100%, #751339, transparent 50%), #0c0716;
+}
+#network .studio h2 {
+  font-size: min(9.8vw, 17vh);
+}
+.studio ol {
+  width: 38%;
+  list-style: decimal-leading-zero;
+  font: 14px monospace;
+}
+.studio li {
+  padding: 2.2vh 0 2.2vh 1em;
+  border-top: 1px solid #ffffff40;
+}
+.studio li::marker {
+  color: #ff5040;
+}
+#network .studio h3 {
+  font-family: Archivo, Arial;
+}
+#network .studio p {
+  margin: 0.5em 0 0;
+  color: #ddd;
+}
+.studio a {
+  display: inline-block;
+  background: #ff382b;
+  color: white;
+  padding: 1.15em 1.6em;
+  border-radius: 4em;
+  text-decoration: none;
+  margin-top: 2vh;
+}
+@keyframes slideIn {
+  from {
+    clip-path: polygon(0 28%, 100% 0, 100% 100%, 0 100%);
+  }
+  to {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  }
+}
+@keyframes carry {
+  to {
+    transform: translate(18vw, 25vh) rotate(-6deg) scale(1.35);
+    opacity: 0;
+  }
+}
+@supports (animation-timeline: view()) {
+  #network :is(.capital, .hub, .airport, .studio) {
+    animation: slideIn linear both;
+    animation-timeline: --page;
+    animation-range: entry 0% entry 95%;
+  }
+  #network :is(.cityCopy, .hubCopy, .manifest, .profile > div:first-child) {
+    animation: carry linear both;
+    animation-timeline: --page;
+    animation-range: exit 0% exit 80%;
+  }
+  .districts span,
+  .departures button,
+  .studio li {
+    animation: rise linear both;
+    animation-timeline: --page;
+    animation-range: entry 30% entry 94%;
+  }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  #network .signal h2 {
+    font-size: 13vw;
+  }
+  #network .signal small {
+    font-size: 9px;
+  }
+  #network .signal p {
+    font-size: 12px;
+  }
+  #network .passage {
+    align-items: center;
+    padding: 0;
+  }
+  #network .hub,
+  #network .studio {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    padding-block: 0;
+    gap: 3vh;
+  }
+  #network .hub h2,
+  #network .studio h2,
+  #network .profile h2 {
+    font-size: min(11.8vw, 7vh);
+  }
+  .hub br,
+  .studio br {
+    display: none;
+  }
+  .hub br + *,
+  .studio br + * {
+    margin-left: 0.18em;
+  }
+  #network .hub h2 {
+    max-width: 5em;
+  }
+  #network .studio h2 {
+    max-width: 6em;
+  }
+  .departures,
+  .studio ol {
+    width: 100%;
+    margin: 0;
+  }
+  #network .departures button {
+    padding: 1.55vh 0;
+    font-size: 15px;
+  }
+  #network .tiles button,
+  .tiles article {
+    font-size: 12px;
+  }
+  #network .tiles button:nth-child(2) h3 {
+    font-size: 24px;
+  }
+  #network .capital {
+    align-items: center;
+    padding-bottom: 0;
+    background-position: 70% center;
+  }
+  .districts {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .districts span {
+    font-size: 13px;
+  }
+  #network .studio li {
+    padding: 1.4vh 0;
+  }
+  #network .studio p,
+  #network .hub p,
+  #network .profile p {
+    font-size: 13px;
+  }
+  .studio a {
+    padding: 0.8em 1.1em;
+  }
+}
+@media (max-height: 560px) {
+  #network .tiles button,
+  #network .departures button {
+    font-size: 11px;
+  }
+  #network .studio ol {
+    width: 45%;
+  }
+  #network .studio li {
+    padding: 0.8vh 0;
+  }
+  #network .studio h3 {
+    font-size: 15px;
+  }
+  .districts b {
+    display: none;
+  }
+  #network .passage {
+    align-items: center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #network .profile,
+  #network .signal {
+    transform: none;
+    clip-path: none;
+    opacity: 1;
+  }
+  #network .passage {
+    transform: none;
+  }
+}
+.tunnelTrack,
+.profileTrack {
+  height: 100%;
+  scroll-snap-align: start;
+}
+#network .passage,
+#network .profile {
+  scroll-snap-align: none;
+}
+#network .passage {
+  pointer-events: auto;
+}
+#network .passage .signal {
+  isolation: isolate;
+}
+#network .routes {
+  overscroll-behavior-y: contain;
+}
+
+#network :is(.capital, .hub, .airport) h2 em,
+.travelMark {
+  display: inline-block;
+  width: 0.15em;
+  aspect-ratio: 1;
+  margin-left: 0.04em;
+  background: var(--red);
+  color: transparent;
+  overflow: hidden;
+  vertical-align: baseline;
+}
+#network .travelMark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: 0;
+  pointer-events: none;
+}
+#network .travelMark[hidden] {
+  display: none;
+}
+#network .carrying :is(.capital, .hub, .airport) h2 em {
+  opacity: 0;
+}
+#network .capital .cityCopy {
+  max-width: 60%;
+}
+#network .capital p {
+  background: #050317c9;
+  padding: 0.8em 1em;
+  border-left: 3px solid var(--red);
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  #network .capital .cityCopy {
+    max-width: 83%;
+  }
+  #network .capital {
+    background-position: 77% center;
+  }
+  #network .capital p {
+    font-size: 13px;
+  }
+}

@@ -53,6 +53,7 @@ export function bootWhenIntroDone(): () => void {
     timer = window.setInterval(() => {
       const s = w.__tx, age = Date.now() - t0;
       if (s.win) winAt = winAt || Date.now();
+      if (document.querySelector("#network[open]")) return;
       if ((winAt && Date.now() - winAt > 150) || age > 20000 || (!s.stage && age > 9000)) {
         clearInterval(timer);
         boot();
