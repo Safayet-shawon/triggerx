@@ -1,5 +1,6 @@
 /** @type {import('next').NextConfig} */
 export default {
+  devIndicators: false,
   reactStrictMode: false, // the 3D engine boots once and owns the canvas
   poweredByHeader: false,
   turbopack: { root: import.meta.dirname },

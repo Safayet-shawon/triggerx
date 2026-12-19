@@ -486,22 +486,34 @@ function tsyn(p){
 }
 const ease=x=>x*x*x*(x*(x*6-15)+10);
 let from=0,to=0,tA=-99,dur=3,pos0=0,lockUntil=0;
+const networkOpen=()=>document.getElementById('network')?.open;
+const openNetwork=()=>window.dispatchEvent(new Event('tx-network'));
 function go(dir){
+  if(networkOpen()||document.getElementById('txintro'))return;
   if(SPOS<0||modal.classList.contains('on'))return;
   const turning=ANIM<lockUntil&&dir===-Math.sign(to-from)&&(ANIM-tA)/dur>.18&&(ANIM-tA)/dur<.9;
   if(ANIM<lockUntil&&!turning)return;
+  if(to===16&&dir>0){openNetwork();return}
   const k=Math.round(to)+dir;if(k<0||k>16)return;
   from=pos0;to=k;tA=ANIM;
   const a=Math.min(from,to),b=Math.max(from,to);
-  dur=(a===0)?3.4:(a===7)?7.4:(a===8)?1.2:(a===9)?1.7:(a>=10)?.8:2.5;
-  dur*=Math.max(.45,Math.min(1,Math.abs(k-from)));lockUntil=ANIM+dur+.45;
+  dur=(a===0)?2.95:(a===7)?5.8:(a===8)?1.2:(a===9)?1.7:(a>=10)?.72:2.2;
+  dur*=Math.max(.45,Math.min(1,Math.abs(k-from)));lockUntil=ANIM+dur+.12;
 }
 let wAcc=0,wT=0;
-addEventListener('wheel',e=>{e.preventDefault();if(ANIM<lockUntil){wAcc=0;return}wAcc+=e.deltaY;if(Math.abs(wAcc)>40){go(wAcc>0?1:-1);wAcc=0}},{passive:false});
-addEventListener('keydown',e=>{if(['ArrowDown','PageDown',' '].includes(e.key)){e.preventDefault();go(1)}else if(['ArrowUp','PageUp'].includes(e.key)){e.preventDefault();go(-1)}});
+addEventListener('wheel',e=>{
+  if(networkOpen()||e.ctrlKey)return;
+  e.preventDefault();
+  const now=performance.now();
+  if(now-wT>160||Math.sign(wAcc)!==Math.sign(e.deltaY))wAcc=0;
+  wT=now;
+  wAcc+=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1);
+  if(Math.abs(wAcc)>=48){go(Math.sign(wAcc));wAcc=0}
+},{passive:false});
+addEventListener('keydown',e=>{if(networkOpen()||e.target.closest?.('button,a'))return;if(['ArrowDown','PageDown',' '].includes(e.key)){e.preventDefault();go(1)}else if(['ArrowUp','PageUp'].includes(e.key)){e.preventDefault();go(-1)}});
 let ty0=null;
-addEventListener('touchstart',e=>{ty0=e.touches[0].clientY},{passive:true});
-addEventListener('touchmove',e=>{e.preventDefault()},{passive:false});
+addEventListener('touchstart',e=>{if(networkOpen())return;ty0=e.touches[0].clientY},{passive:true});
+addEventListener('touchmove',e=>{if(!networkOpen())e.preventDefault()},{passive:false});
 addEventListener('touchend',e=>{if(ty0==null)return;const dy=ty0-e.changedTouches[0].clientY;ty0=null;if(Math.abs(dy)>40)go(dy>0?1:-1)},{passive:true});
 await breathe();
 // Dhaka after dusk. Keep the original route, billboard positions and sightlines.
@@ -1226,11 +1238,12 @@ function arcAroundBoard(A,B,f){
 }
 function glide(i,f){
   const A=STOPS[i],B=STOPS[i+1],u=lerp(A.u,B.u,f),sn=Math.sin(Math.PI*f);
-  const pos=duck(onRoad(u,lerp(A.lat,B.lat,ss(0,1,f)),lerp(A.pos.y,B.pos.y,f)+sn*4));
+  const arc=sn*sn;
+  const pos=duck(onRoad(u,lerp(A.lat,B.lat,ss(0,1,f)),lerp(A.pos.y,B.pos.y,f)+arc*5));
   // Look ahead through bends without swinging toward every local change in tangent.
   const target=onRoad(u+Math.min(.036,(B.u-A.u)*.48),0,12);
   const look=sightline(A,B,pos,ss(0,1,f)).lerp(target,sn*sn*.67);
-  return{pos,look,fov:A.fov+sn*sn*2.4};
+  return{pos,look,fov:lerp(A.fov,B.fov,f)+arc*3.2};
 }
 window.__sitePose=()=>{
   const sp=Math.max(0,SPOS),k=Math.min(9,Math.floor(sp+1e-6)),f=clamp(sp-k);window.__droneK=1;
@@ -1310,6 +1323,7 @@ slides.forEach((el,i)=>el.addEventListener('click',()=>{const D=DET[i];$('mimg')
 function drawWork(sp){
   const k=sm(0,1,clamp(sp-9));wash.style.opacity=k;work.style.opacity=k;work.style.visibility=k>.01?'visible':'hidden';
   if(k<=.01)return;
+  work.querySelector('.cue').textContent=sp>15.5?'SCROLL TO AIRPORTS →':'SCROLL FOR THE NEXT WORK';
   const at=clamp(sp-10,0,WORKS-1),step=PT?500:960;
   slides.forEach((el,i)=>{const d=i-at,a=Math.min(1,Math.abs(d));el.style.transform=`translateX(${-d*step+(1-k)*-160}px) scale(${1-.16*a})`;el.style.opacity=clamp(1-.55*Math.abs(d));el.style.pointerEvents=a<.5&&k>.9?'auto':'none';el.style.zIndex=String(10-Math.round(Math.abs(d)))});
   dots.forEach((el,i)=>el.classList.toggle('on',i===Math.round(at)));
@@ -1359,10 +1373,11 @@ document.head.appendChild(css);
 const wxFade=document.createElement('div');wxFade.id='wxfade';$('stage').appendChild(wxFade);
 const wx=document.createElement('div');wx.id='wx';
 const para=x=>`M${x} 190 L${x+92} 30 L${x+182} 30 L${x+90} 190 Z`;
-wx.innerHTML=`<div class="top"></div><div id="wxloc">DHAKA - GULSHAN</div><div id="wxlogo">TRIGGER<span>&#10005;</span></div><button id="wxbtn">SELECTED WORK<i></i></button>
+wx.innerHTML=`<div class="top"></div><div id="wxloc">DHAKA - GULSHAN</div><div id="wxlogo">TRIGGER<span>&#10005;</span></div><button id="airbtn">AIRPORTS →</button><button id="wxbtn">WORK<i></i></button>
 <svg id="wxzone" viewBox="0 0 900 220"><path d="${para(70)}"/><path d="${para(300)}"/><path d="${para(530)}"/><text x="450" y="146" text-anchor="middle">GULSHAN</text></svg>
-<div id="wxinfo"><div id="wxhead">OWN THE <b>SKYLINE</b></div><div id="wxsub">BILLBOARD DESIGN &amp; INSTALLATION · BANGLADESH</div><div id="wxstats"><div><b>8</b>PRIME SITES</div><div><b>4</b>DISTRICTS</div><div><b>24/7</b>LED NETWORK</div></div><div id="wxno">TX 1</div><div id="wxname"></div></div><canvas id="wxmap" width="460" height="460"></canvas><div id="wxcard"><div class="h">NOW PASSING</div><div class="n" id="wxcn"></div><div class="l" id="wxcl"></div><div class="r"><div>SIZE<b id="wxcs"></b></div><div>REACH<b id="wxcr"></b></div></div></div><div id="wxbar0"></div><div id="wxbar1"></div><div id="wxnext"><span>NEXT STOP</span><b id="wxnn"></b><i><em id="wxnp"></em></i></div><div id="wxcue">SCROLL TO EXPLORE</div>`;
+<div id="wxinfo"><div id="wxhead">OWN THE <b>SKYLINE</b></div><div id="wxsub">BILLBOARD DESIGN &amp; INSTALLATION · BANGLADESH</div><div id="wxstats"><div><b>8</b>CITY SITES</div><div><b>7</b>AIRPORTS</div><div><b>BD</b>OUTDOOR MEDIA</div></div><div id="wxno">TX 1</div><div id="wxname"></div></div><canvas id="wxmap" width="460" height="460"></canvas><div id="wxcard"><div class="h">NOW PASSING</div><div class="n" id="wxcn"></div><div class="l" id="wxcl"></div><div class="r"><div>SIZE<b id="wxcs"></b></div><div>REACH<b id="wxcr"></b></div></div></div><div id="wxbar0"></div><div id="wxbar1"></div><div id="wxnext"><span>NEXT STOP</span><b id="wxnn"></b><i><em id="wxnp"></em></i></div><div id="wxcue">SCROLL TO EXPLORE</div>`;
 $('stage').appendChild(wx);
+$('airbtn').addEventListener('click',openNetwork);
 $('wxbtn').addEventListener('click',()=>window.__goto&&SPOS>=0&&window.__goto(10));
 const mc=$('wxmap').getContext('2d');
 function drawMap(){const p=hcam.position,dir=V(0,0,0);hcam.getWorldDirection(dir);const head=Math.atan2(dir.x,-dir.z);
@@ -1405,6 +1420,7 @@ window.__droneUpdate=()=>{
   renderPass.scene=hs;renderPass.camera=camera;grade.enabled=true;wxFade.style.opacity=0;
   bloom.strength=.22;renderer.toneMappingExposure=1.2;
   const live=livePose();
+  if(sp>1&&sp<7)camera.rotateZ(.022*Math.sin(2*Math.PI*f)*Math.sin(Math.PI*f));
   if(sp<.25&&live.roll)camera.rotateZ(live.roll*(1-sm(0,.25,sp)));
   // clearer, brighter air when high above the city
   {const high=sm(45,150,camera.position.y);hs.fog.density=lerp(.0032,.00223,high);
@@ -1426,8 +1442,10 @@ window.__droneUpdate=()=>{
   const fly=moving&&sp<8?sm(0,.18,f)*(1-sm(.82,1,f))*(sp>7?sm(.01,.15,Math.abs(f-.5)):1):0,bar=(PT?3.5:7)*fly;
   $('wxbar0').style.height=bar+'%';$('wxbar1').style.height=bar+'%';
   $('wxnext').style.opacity=fly;
+  $('wxnext').classList.toggle('travelling',fly>.02);
   if(fly>0){const up=Math.ceil(sp),dn=Math.floor(sp),to=dirUp?up:dn;$('wxnn').textContent=to===0?'NIGHT FLIGHT':String(to).padStart(2,'0')+'  '+NAMES[to-1];$('wxnp').style.width=((dirUp?f:1-f)*100)+'%'}
   if(Math.abs(sp-lastSp)>1e-5)dirUp=sp>lastSp;lastSp=sp;
+  wx.classList.toggle('airborne',diveAt!==null);
   const uiK=(1-sm(0,.14,sp))*(diveAt===null?0:sm(.4,1.6,ANIM-diveAt));wx.style.opacity=uiK;wx.style.visibility=uiK>.01?'visible':'hidden';
   $('hud').style.opacity=String((+$('hud').style.opacity||0)*sm(.7,1,sp)*(1-fly));
   if(uiK>.01){
@@ -1462,8 +1480,13 @@ const bleed=()=>{
 addEventListener('resize',bleed);bleed();
 const startSite=()=>{
   if(siteStarted)return;siteStarted=true;
-  const t0=performance.now();
+  let t0=performance.now(),previous=t0;
   const loop=(now)=>{
+    // Suspend the GPU-heavy city while the full-screen gallery covers it.
+    const paused=networkOpen()&&!document.getElementById('txintro');
+    t0+=Math.max(0,now-previous-(paused?0:120));
+    previous=now;
+    if(paused){requestAnimationFrame(loop);return}
     ANIM=(now-t0)/1000+T_HANDOFF;
     if(SPOS<0){SPOS=0;pos0=0;from=to=0;tA=-99}
     const elapsed=clamp((ANIM-tA)/dur);
@@ -1520,8 +1543,8 @@ else{
   renderer.setRenderTarget(null);
   const leave=()=>{if(leaving)return;leaving=true;
     lockUntil=ANIM+2.6;root.classList.add('txin');root.classList.remove('txi');
-    f.style.pointerEvents='none';f.style.transition='opacity .5s ease';f.style.opacity='0';
-    setTimeout(()=>{f.remove();window.focus()},560);setTimeout(()=>root.classList.remove('txin'),1600)};
+    f.style.pointerEvents='none';f.style.transition='opacity .95s ease, transform 1.1s ease-out';f.style.transform='scale(1.1)';f.style.opacity='0';
+    setTimeout(()=>{f.remove();window.focus()},1120);setTimeout(()=>root.classList.remove('txin'),1600)};
   const born=performance.now(),tell=msg=>{try{f.contentWindow.postMessage(msg,'*')}catch(e){}};
   addEventListener('keydown',e=>{if(!leaving&&['ArrowDown','PageDown',' '].includes(e.key))tell({tx:'dive'})});
   const watch=setInterval(()=>{if(leaving)return clearInterval(watch);
@@ -1530,10 +1553,10 @@ else{
     if(!s.stage){if(performance.now()-born>6000){startSite();window.__dive();leave()}return}
     if(!focused){focused=true;try{f.contentWindow.focus()}catch(e){}}
     // the city starts flying under the intro, high up, and is what shows through the X
-    if(warm&&!siteStarted){startSite();liveAt=performance.now()}
-    if(liveAt&&performance.now()-liveAt>200)tell({tx:'live'});
+    if((warm||performance.now()-born>8000)&&!siteStarted){startSite();liveAt=performance.now()}
+    if(liveAt&&ANIM>T_HANDOFF&&performance.now()-liveAt>200)tell({tx:'live'});
     // one scroll: through the X, and the drone drops out of the sky
-    if(!diveAt&&(s.dive||s.through)){startSite();window.__dive();diveAt=performance.now();tell({tx:'live'})}
+    if(liveAt&&!diveAt&&(s.dive||s.through)){startSite();window.__dive();diveAt=performance.now();tell({tx:'live'})}
     if(diveAt&&(s.through||performance.now()-diveAt>1500))leave()},50);
 }
   window.__goto=(k)=>{from=to=pos0=k;tA=-99;SPOS=k};

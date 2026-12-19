@@ -99,4 +99,134 @@
   .pt #hero .cue{left:28px;bottom:58px;font-size:12px;letter-spacing:4px}
 
 html.txi body *{visibility:hidden!important}html.txi #stage,html.txi #gl,html.txi #txintro{visibility:visible!important}
-@keyframes txfade{from{opacity:0}}html.txin #wx{animation:txfade 1.
+@keyframes txfade{from{opacity:0}}html.txin #wx{animation:txfade 1.2s ease-out}
+@font-face{font-family:Archivo;src:url(/intro/vendor/archivo-latin.woff2);font-weight:100 900;font-display:swap}
+#network {
+  --red:#ff382b;
+  margin:0; padding:0; border:0; max-width:none; max-height:none;
+  width:100%; height:100%; background:#101011; color:#eee;
+  font:500 15px Archivo,Arial,sans-serif; overflow:hidden;
+}
+#network[open]{display:block!important;animation:land .7s cubic-bezier(.2,.7,.2,1)}
+#network::backdrop{background:transparent}
+html.txi #network[open],html.txi #network[open] *{visibility:visible!important}
+#network *{box-sizing:border-box}
+#network em{color:var(--red);font-style:normal}
+#network header,#network nav{
+  position:absolute;left:5%;right:5%;height:11%;z-index:1;
+  display:flex;align-items:center;justify-content:space-between;
+  font:600 11px monospace;letter-spacing:.14em;
+}
+#network header{top:0;border-bottom:1px solid #ffffff44}
+#network strong{font:900 20px Archivo,Arial;letter-spacing:-.06em}
+#network nav{bottom:0;border-top:1px solid #ffffff44}
+#network button{
+  font:inherit;color:inherit;text-transform:uppercase;letter-spacing:inherit;
+  background:none;padding:12px 0;border:0;cursor:pointer;
+}
+#network nav button{color:#bbb;position:relative}
+#network button:is(:hover,[aria-current=true]),#network nav button:last-child{color:white}
+#network button[aria-current=true]:before{
+  content:'';position:absolute;top:0;height:3px;background:var(--red);width:100%;
+}
+#network .routes{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;scroll-behavior:smooth;scrollbar-width:none;outline:none;touch-action:pan-y;overscroll-behavior:contain}
+#network section{
+  position:relative;isolation:isolate;height:100%;scroll-snap-align:start;overflow:hidden;
+  display:flex;align-items:center;padding:0 5%;background:#101011;
+}
+.runway{position:absolute;inset:0 0 0 20%;background:center/cover;z-index:-2}
+#network section:after{
+  content:'';position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(90deg,#101011 20%,#10101199 41%,transparent 72%),
+    linear-gradient(#090909c9,transparent 30%,transparent 52%,#080809ed 95%);
+}
+#network small,#network aside{font:600 clamp(10px,1vw,14px) monospace;text-transform:uppercase;letter-spacing:.15em}
+#network small{display:block;color:#ff5244}
+#network aside{position:absolute;right:5%;bottom:15%;color:#dadada;font-size:10px}
+#network h2{margin:.08em 0 .12em -.055em;font-size:min(23vw,33vh);font-weight:900;line-height:.86;letter-spacing:-.09em}
+#network h3{margin:0;font-size:clamp(20px,2vw,36px);letter-spacing:-.04em;max-width:19em}
+#network p{color:#c2c2c3;max-width:26em;line-height:1.5;margin:1em 0 0}
+#network .profile{justify-content:space-between;background:linear-gradient(#080808ab,#080808ed),url(/airports/CITY.webp) center/cover}
+#network .profile h2{font-size:min(10vw,19vh)}
+.tiles{width:45%;display:grid;grid-template-columns:1.25fr 1fr;gap:8px;font-size:14px;line-height:1.4}
+.tiles article,.tiles a{padding:clamp(15px,2vw,40px);background:#292929}
+#network .tiles h3{margin:.5em 0}
+.tiles article:first-child{border-radius:0 5vw 0 0;background:#dededb;color:#111}
+.tiles article:nth-child(2){background:#ec2b1d;border-radius:0 0 0 4vw}
+.tiles a{align-self:center;border-radius:100px;color:white;text-decoration:none;text-align:center;border:1px solid #888}
+.tiles a:hover{background:#d12a20}
+@keyframes land{from{clip-path:polygon(0 100%,100% 80%,100% 100%,0 100%)}to{clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}}
+@keyframes drift{from{transform:translateY(-14%) scale(1.34)}to{transform:translateY(14%) scale(1.34)}}
+@keyframes rise{from{opacity:0;transform:translateY(45px) skewY(4deg)}to{opacity:1;transform:none}}
+@supports (animation-timeline:view()){
+  #network section{view-timeline-name:--page}
+  .runway{animation:drift linear both;animation-timeline:--page}
+  .manifest>*,.tiles>*{animation:rise linear both;animation-timeline:--page;animation-range:entry 15% entry 90%}
+  .manifest h2,.tiles :nth-child(even){animation-range:entry 28% entry 100%}
+}
+@media(max-width:760px){
+  #network header span,#network aside{display:none}
+  #network nav{letter-spacing:0;font-size:10px}
+  #network .runway{inset:0 0 25%}
+  #network section:after{background:linear-gradient(#000a,transparent 30%,#10101177 44%,#101011 75%)}
+  #network section{align-items:end;padding-bottom:16vh}
+  #network h2{font-size:29vw}
+  #network p{font-size:14px}
+  #network .profile{flex-direction:column;align-items:start;justify-content:center;gap:3vh;padding-bottom:0}
+  #network .profile h2 br{display:none}
+  #network .profile h2 em{margin-left:.2em}
+  .tiles{width:100%;font-size:12px}
+  .tiles article,.tiles a{padding:12px}
+  #network .tiles h3{font-size:17px;margin:.25em 0}
+}
+@media(max-height:560px){
+  #network section{align-items:center;padding-bottom:0}
+  #network .profile{flex-direction:row;align-items:center}
+  #network h2{font-size:22vh}
+  #network p,.tiles{font-size:11px}
+  .tiles{min-width:48%;line-height:1.1}
+  .tiles article,.tiles a{padding:7px}
+  #network .tiles h3{font-size:14px}
+  #network aside{display:none}
+}
+#stage #wx :is(#wxhead,#wxlogo,#wxname,#wxbtn,#wxzone text,#wxnn,#wxcn),#stage #cap>*,#stage #txwork *{
+  font-family:Archivo,Arial,sans-serif;font-weight:800;letter-spacing:-.035em
+}
+#stage #wxhead{font-size:84px}
+#stage #wxbtn,#airbtn{font:700 16px Archivo,Arial;letter-spacing:.06em}
+#airbtn{position:absolute;right:225px;top:34px;background:#121212bc;color:white;border:1px solid #ffffff60;border-radius:36px;padding:16px 24px;cursor:pointer;pointer-events:auto}
+#airbtn:hover,#stage #wxbtn:hover{background:#d82c22}
+#stage.sm #airbtn{zoom:1.5}
+#stage.pt #wxhead{font-size:43px}
+#stage.pt #wxbtn,.pt #airbtn{font-size:12px;zoom:1}
+.pt #airbtn{right:128px;top:24px;padding:10px 14px}
+#stage #txwash{background:linear-gradient(#10101090,#101010 85%)}
+#stage #txwork .wh span,#stage #txwork article{background:#161616;color:#eee}
+#stage #txwork :is(dd,.cue){color:#ddd}
+#stage #txwork p{color:#ff5147}
+#stage #txwork .dots i:not(.on){background:#666}
+#stage #txwork .cue{letter-spacing:.18em}
+#wx.airborne #wxhead,#wx.airborne #wxsub,#wx.airborne #wxstats,#wxnext.travelling b,#wxcard.on .n{animation:rise .8s cubic-bezier(.22,.78,.25,1) both}
+#wx.airborne #wxhead{animation-delay:.55s}
+#wx.airborne #wxsub{animation-delay:.72s}
+#wx.airborne #wxstats{animation-delay:.9s}
+#stage #wxzone.on text{animation:rise .68s .15s both}
+@media(prefers-reduced-motion:reduce){
+  #network[open],#network *,#stage #wx *{animation:none!important;transition:none!important}
+  #network .routes{scroll-behavior:auto}
+}
+#network p,.tiles article,.tiles a{font-family:Arial,sans-serif}
+#stage :is(#wxsub,#wxstats,#wxloc,#wxstats b,#wxcl,#mark,#clock){font-family:Arial,sans-serif}
+#stage #wxstats b{font-weight:700}
+#stage #wxlogo{font-style:normal}
+#stage .airborne #wxzone.on text{letter-spacing:-.04em}
+#stage #wxzone.on path{stroke-width:3}
+#stage #wxzone.on path:nth-of-type(2){stroke:#eee}
+#stage.sm #wxinfo{bottom:96px}
+#stage.sm #wxhead{font-size:71px}
+#stage #wxname{font-size:24px}
+#stage.pt #wxname{font-size:18px}
+#stage #wxbtn,#stage #airbtn{letter-spacing:.06em}
+@media(max-width:760px){
+  #network aside{display:block;bottom:auto;top:14%;font-size:9px;text-shadow:0 1px 4px black}
+}

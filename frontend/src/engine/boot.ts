@@ -19,7 +19,7 @@ export function bootWhenIntroDone(): () => void {
     if (engine) return;
     engine = import('./engine');
     // photos the city uses; fetched now so they are in the cache when the build asks for them
-    for (const f of ['people.webp', ...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `prod${i}.webp`), ...[0, 1, 2, 3].map((i) => `shop${i}.jpg`)]) {
+    for (const f of ['dhaka-campaigns.webp', 'dhaka-frontages.webp', 'people.webp', ...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `prod${i}.webp`), ...[0, 1, 2, 3].map((i) => `shop${i}.jpg`)]) {
       const img = new Image();
       (img as any).fetchPriority = 'low';
       img.src = `/tex/${f}`;
@@ -53,7 +53,7 @@ export function bootWhenIntroDone(): () => void {
     timer = window.setInterval(() => {
       const s = w.__tx, age = Date.now() - t0;
       if (s.win) winAt = winAt || Date.now();
-      if ((winAt && Date.now() - winAt > 1300) || age > 20000 || (!s.stage && age > 9000)) {
+      if ((winAt && Date.now() - winAt > 150) || age > 20000 || (!s.stage && age > 9000)) {
         clearInterval(timer);
         boot();
       }

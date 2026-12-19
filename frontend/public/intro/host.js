@@ -26,20 +26,26 @@ window.Scene3D = { createScene: function () { return { resize: function () {}, u
     AC[name] = function () { var n = make.apply(this, arguments); if (this.state !== 'running') n.start = n.stop = function () {}; return n; };
   });
   // one scroll (swipe, arrow) at the X goes all the way through it, instead of the three steps and the end card
-  var dived = false, ty = null;
+  var dived = false, pending = false, ty = null;
+  function readyForInput() { return document.documentElement.classList.contains('win'); }
   function atX() { var el = document.querySelector('.hint'); return !!el && el.classList.contains('on'); }
-  function dive() { if (dived) return; dived = true; window.__txDive = true; window.dispatchEvent(new KeyboardEvent('keydown', { key: 'End' })); }
+  function dive() { if (dived) return;
+    // Keep a scroll made during the X reveal until the flight has rendered.
+    if (!atX() || !document.documentElement.classList.contains('live')) { pending = true; return; }
+    pending = false;
+    dived = true; window.__txDive = true; window.dispatchEvent(new KeyboardEvent('keydown', { key: 'End' })); }
   function eat(e) { e.stopImmediatePropagation(); if (e.cancelable) e.preventDefault(); }
-  window.addEventListener('wheel', function (e) { if (dived || atX()) { eat(e); if (e.deltaY > 0) dive(); } }, { capture: true, passive: false });
+  window.addEventListener('wheel', function (e) { if (dived || readyForInput()) { eat(e); if (e.deltaY > 0) dive(); } }, { capture: true, passive: false });
   window.addEventListener('touchstart', function (e) { ty = e.touches[0].clientY; }, { capture: true, passive: true });
-  window.addEventListener('touchmove', function (e) { if (dived || atX()) { eat(e); if (ty !== null && ty - e.touches[0].clientY > 30) dive(); } }, { capture: true, passive: false });
-  window.addEventListener('keydown', function (e) { if (e.isTrusted && (dived || atX()) && ['ArrowDown', 'PageDown', ' '].indexOf(e.key) >= 0) { eat(e); dive(); } }, { capture: true });
+  window.addEventListener('touchmove', function (e) { if (dived || readyForInput()) { eat(e); if (ty !== null && ty - e.touches[0].clientY > 30) dive(); } }, { capture: true, passive: false });
+  window.addEventListener('keydown', function (e) { if (e.isTrusted && (dived || readyForInput()) && ['ArrowDown', 'PageDown', ' '].indexOf(e.key) >= 0) { eat(e); dive(); } }, { capture: true });
   window.addEventListener('message', function (e) {
     if (e.source !== window.parent || !e.data) return;
     if (e.data.tx === 'live') document.documentElement.classList.add('live');
-    if (e.data.tx === 'dive' && atX()) dive();
+    if (e.data.tx === 'dive' && readyForInput()) dive();
   });
   setInterval(function () {
+    if (pending) dive();
     var r = document.querySelector('.replay');
     window.parent.postMessage({ tx: 'state', stage: !!document.querySelector('.stage'), win: document.documentElement.classList.contains('win'),
       through: !!r && r.classList.contains('on'), dive: !!window.__txDive }, '*');
