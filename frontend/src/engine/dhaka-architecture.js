@@ -1,4 +1,4 @@
-import {sunlight,scattering} from './dhaka-weather';
+import {sunlight} from './dhaka-weather';
 import * as THREE from 'three';
 
 // The same horizon is used by the sky and by reflected rays in the curtain walls.
@@ -17,29 +17,33 @@ float westernLight(vec3 dir){
 vec3 twilight(vec3 dir){
   float h=max(0.,dir.y);
   float west=westernLight(dir);
-  vec3 horizon=mix(vec3(.39,.29,.31),vec3(1.72,.65,.235),west);
+  vec3 horizon=mix(vec3(.05,.085,.16),vec3(.1,.08,.12),west);
   vec3 col=mix(vec3(.077,.127,.218),horizon,exp(-h*6.3));
-  col+=vec3(.49,.195,.083)*west*exp(-h*3.45);
+  col+=vec3(.06,.038,.026)*west*exp(-h*3.45);
   return mix(col,vec3(.008,.023,.06),smoothstep(.14,.89,h));
 }
 `;
 
-export function eveningSky(scene,weather,low){
+// Distant city lights merge with the same panorama as the junction shot.
+export function eveningSky(scene){
+  const horizon=new THREE.TextureLoader().load('/tex/night-skyline.webp');
+  horizon.wrapS=THREE.MirroredRepeatWrapping;
+  horizon.colorSpace=THREE.SRGBColorSpace;
   const skyM=new THREE.ShaderMaterial({
-    side:THREE.BackSide,depthWrite:false,defines:{STEPS:low?8:15},uniforms:{...weather.uniforms,airColor:{value:scene.fog.color}},
+    side:THREE.BackSide,depthWrite:false,
+    uniforms:{horizon:{value:horizon},mist:{value:scene.fog.color}},
     vertexShader:`varying vec3 ray;
       void main(){ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-    fragmentShader:air+scattering+`
-      varying vec3 ray;uniform vec3 airColor;
+    fragmentShader:`
+      varying vec3 ray;uniform vec3 mist;uniform sampler2D horizon;
       void main(){
         vec3 d=normalize(ray);
-        float sun=max(0.,dot(d,sunDir));
-        vec3 col=twilight(d);
-        col+=vec3(3.6,1.32,.43)*(pow(sun,230.)*.46+smoothstep(.99988,.99995,sun));
-        col=cloudLight(col,d);
-        float height=smoothstep(35.,110.,cameraPosition.y);
-        float fade=smoothstep(mix(-.045,-.087,height),mix(.078,.093,height),d.y);
-        gl_FragColor=vec4(mix(airColor,col,fade),1.);
+        vec2 st=vec2(atan(d.x,d.z)*.63662+.5,.42+d.y*.98);
+        vec3 col=texture2D(horizon,st).rgb*.74;
+        float fade=smoothstep(-.08,.18,d.y);
+        col=mix(mist,col,fade);
+        col=mix(col,vec3(.002,.005,.016),smoothstep(.41,.71,d.y));
+        gl_FragColor=vec4(col,1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`
@@ -207,31 +211,14 @@ void main(){
     // Sample a complete storey from a rectified four-material atlas. Each bay
     // retains its procedural Fresnel and parallax response as the lens moves.
     if(style<6.){
-      float family=floor(seed);
-      bool brick=style==5.||style==2.;
-      bool residential=style==4.;
-      bool old=residential&&mod(family,3.)<1.;
-      bool upper=!old&&!brick;
-      float floors=upper?5.:4.;
-      float offset=floor(hash(vec2(family,1.))*floors);
-      float height=upper?.496:old?.45:.435;
-      vec2 pitch=vec2(1./max(data.z,1.),1./floors);
-      vec2 uvPanel=cell*pitch;
-      vec2 samplePoint=vec2(uvPanel.x,fract(uvPanel.y+offset/floors));
-      if(mod(family,2.)<1.)samplePoint.x=1.-samplePoint.x;
-      vec2 span=vec2(.492,height);
-      vec2 origin=vec2((brick||(residential&&!old))?.504:.004,upper?.502:.498-height);
-      vec3 surface=textureGrad(frontages,origin+samplePoint*span,dFdx(cell)*pitch*span,dFdy(cell)*pitch*span).rgb;
-      float illumination=smoothstep(.21,.72,max(surface.r,max(surface.g,surface.b)));
-      float variation=.76+.35*hash(vec2(family,5.));
-      vec3 grade=mix(vec3(.39,.48,.64),vec3(.98,.80,.61),edgeLight)*variation;
-      surface*=grade+illumination*(.26+light*.81);
-      float glassMask=office?.52:.15;
-      surface+=glassMask*env*hue*(.27+.62*fresnel);
-      surface+=glassMask*lamp*(light*.16*room);
-      float fraction=office?(style==3.?.48:style==2.?.81:.62):.86;
-      if(data.z<2.)fraction*=.17;
-      color=mix(color,surface,fraction);
+      float facade=office?2.*step(.5,hash(vec2(floor(seed),1.))):
+          1.+2.*step(.5,hash(vec2(floor(seed),2.)));
+      vec2 stride=vec2(.245/max(1.,data.z),.98/12.);
+      vec2 texel=vec2(.25*facade+.0025,.01)+vec2(cell.x*stride.x,fract(cell.y/12.)*.98);
+      vec3 photoWall=textureGrad(frontages,texel,dFdx(cell)*stride,dFdy(cell)*stride).rgb;
+      float glow=smoothstep(.07,.52,max(photoWall.r,photoWall.b));
+      photoWall*=mix(vec3(.35,.43,.55),vec3(1.3,1.18,1.1),glow);
+      color=mix(color,photoWall+glass*.18,data.z<2.?.22:.68);
     }
     if(style==7.){
       vec3 lobby=glass*.68+vec3(.095,.064,.032)*(.3+.6*b);
@@ -243,9 +230,9 @@ void main(){
     color*=.66+.34*smoothstep(0.,6.,world.y);
     color*=.69+.31*smoothstep(0.,.59,min(cell.x,data.z-cell.x));
   }
-  color+=vec3(.138,.055,.015)*edgeLight+displayLight(world,N)*.117;
+  color+=vec3(.026,.03,.063)*edgeLight+displayLight(world,N)*.117;
   float range=length(cameraPosition-world)*density;
-  vec3 haze=mix(mist,vec3(.44,.235,.146),westernLight(view)*.91*(1.-smoothstep(1.,1.65,range)));
+  vec3 haze=mix(mist,vec3(.034,.031,.044),westernLight(view)*.91*(1.-smoothstep(1.,1.65,range)));
   float fog=1.-exp(-range*(range+.16));
   gl_FragColor=vec4(mix(color,haze,fog),1.);
   #include <tonemapping_fragment>
@@ -263,7 +250,7 @@ export function buildingShells(scene,roofMap,weather){
   heights.flipY=false;
   heights.generateMipmaps=false;
   heights.minFilter=THREE.LinearFilter;
-  const frontages=new THREE.TextureLoader().load('/tex/dhaka-frontages.webp');
+  const frontages=new THREE.TextureLoader().load('/tex/night-towers.webp');
   frontages.colorSpace=THREE.SRGBColorSpace;
   frontages.anisotropy=4;
   const rooms=new THREE.TextureLoader().load('/tex/fac1.jpg');

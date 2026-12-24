@@ -20,6 +20,9 @@ function createFx(canvas) {
   }
 
   function draw(z, faceOpen, s, drawLock = true) {
+    // Keep the final foil intact for the match cut to the LED display.
+    z = 0;
+    faceOpen = 0;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.globalAlpha = 1; ctx.shadowBlur = 0; ctx.globalCompositeOperation = 'source-over';
     ctx.clearRect(0, 0, CW, CH);

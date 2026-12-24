@@ -1,65 +1,121 @@
-/**
- * Starts the 3D city once the intro (iframe) has handed over — or after a safety timeout.
- * Without WebGL a plain HTML page is shown instead. The 3D code is a separate lazy chunk.
- */
-export function bootWhenIntroDone(): () => void {
-  let booted = false;
-  let timer = 0;
+// The opening and the long city route have independent cameras. Build the
+// route behind the junction and let the first finished street frame take over.
+export function bootWhenIntroDone() {
   const w = window as any;
-  const q = new URLSearchParams(location.search);
-  const frame = document.getElementById('txintro') as HTMLIFrameElement | null;
-  const t0 = Date.now();
-  let winAt = 0;
-
-  // The engine module waits on this gate before building the city, so it (and three.js) can be
-  // downloaded while the intro plays without costing the intro any main-thread time.
-  w.__txGate = new Promise<void>((r) => (w.__txGo = r));
-  let engine: Promise<unknown> | null = null;
-  const preload = () => {
-    if (engine) return;
-    engine = import('./engine');
-    // photos the city uses; fetched now so they are in the cache when the build asks for them
-    for (const f of ['dhaka-campaigns.webp', 'dhaka-frontages.webp', 'people.webp', ...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `prod${i}.webp`), ...[0, 1, 2, 3].map((i) => `shop${i}.jpg`)]) {
-      const img = new Image();
-      (img as any).fetchPriority = 'low';
-      img.src = `/tex/${f}`;
-    }
-  };
-
-  const boot = async () => {
-    if (booted) return;
-    booted = true;
-    await import('./fallback');
-    if (!w.__txGL) return w.__txFallback('no-webgl');
-    preload();
-    w.__txGo();
-    await engine;
-  };
-
-  // fallback.js defines __txGL synchronously on import; make sure it exists before we decide.
-  import('./fallback').then(() => {
-    if (w.__txGL) preload();
-    if (!frame || q.has('nointro') || q.has('poster')) {
-      frame?.remove();
-      if (!q.has('poster')) document.documentElement.classList.remove('txi');
-      boot();
-      return;
-    }
-    w.__tx = {};
-    const onMsg = (e: MessageEvent) => {
-      if (e.source === frame.contentWindow && e.data && e.data.tx === 'state') w.__tx = e.data;
-    };
-    addEventListener('message', onMsg);
-    timer = window.setInterval(() => {
-      const s = w.__tx, age = Date.now() - t0;
-      if (s.win) winAt = winAt || Date.now();
-      if (document.querySelector("#network[open]")) return;
-      if ((winAt && Date.now() - winAt > 150) || age > 20000 || (!s.stage && age > 9000)) {
-        clearInterval(timer);
-        boot();
-      }
-    }, 100);
+  const params = new URLSearchParams(location.search);
+  const intro = document.getElementById('txintro') as HTMLIFrameElement | null;
+  const root = document.documentElement;
+  const skip = params.has('nointro') || params.has('poster');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let cancelled = false;
+  let introEnded = skip || !intro;
+  let raf = 0;
+  let dispose = () => {};
+  let startCity!: () => void;
+  w.__txGate = new Promise<void>((resolve) => {
+    startCity = resolve;
   });
 
-  return () => clearInterval(timer);
+  function receive(e: MessageEvent) {
+    if (e.source === intro?.contentWindow && e.data?.tx === 'billboard') introEnded = true;
+  }
+  window.addEventListener('message', receive);
+  const timeout = setTimeout(() => {
+    introEnded = true;
+  }, 16000);
+  const paused = () => document.hidden || document.querySelector('#network[open]');
+  function removeIntro() {
+    intro?.remove();
+    root.classList.remove('txi');
+  }
+  if (skip) removeIntro();
+
+  async function run() {
+    await import('./fallback');
+    if (cancelled) return;
+    if (!w.__txGL) {
+      const fallback = () => {
+        if (!introEnded || paused()) raf = requestAnimationFrame(fallback);
+        else w.__txFallback('no-webgl');
+      };
+      fallback();
+      return;
+    }
+    const city = import('./engine');
+    city.catch(() => {
+      removeIntro();
+      w.__txFallback('city-load');
+    });
+    if (params.has('poster') || reduced || params.has('flight')) {
+      removeIntro();
+      startCity();
+      return;
+    }
+    const { createJunction } = await import('./junction');
+    const shot = await createJunction();
+    if (cancelled) {
+      shot.dispose();
+      return;
+    }
+    dispose = shot.dispose;
+    document.body.appendChild(shot.canvas);
+    shot.render(0);
+    let previous = 0,
+      time = 0;
+    let requested = false;
+    let slowFrames = 0;
+    const tick = (now: number) => {
+      if (cancelled || w.__txFbOn) {
+        dispose();
+        return;
+      }
+      if (!introEnded || paused()) {
+        previous = 0;
+        raf = requestAnimationFrame(tick);
+        return;
+      }
+      if (intro?.isConnected) {
+        intro.style.transition = 'opacity 520ms ease-in-out';
+        intro.style.opacity = '0';
+        intro.style.pointerEvents = 'none';
+        if (time > 0.55) removeIntro();
+      }
+      if (previous) {
+        const delta = now - previous;
+        slowFrames = delta > 95 ? slowFrames + 1 : 0;
+        if (slowFrames === 4) shot.lowerResolution();
+        time += Math.min(delta / 1000, 0.25);
+      }
+      previous = now;
+      if (time > 2.4 && !requested) {
+        requested = true;
+        startCity();
+      }
+      // Hold the wide view if a slow device is still compiling shaders.
+      if (!w.ready) time = Math.min(time, 8);
+      shot.render(Math.max(0, time - 0.55));
+      if (time >= 11.45 && w.__fly) w.__fly();
+      if (time >= 11.8 && w.__cityPainted) {
+        shot.canvas.classList.add('depart');
+        setTimeout(dispose, 720);
+        return;
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+  }
+  run().catch(() => {
+    if (!cancelled) {
+      dispose();
+      removeIntro();
+      startCity();
+    }
+  });
+  return () => {
+    cancelled = true;
+    window.removeEventListener('message', receive);
+    clearTimeout(timeout);
+    cancelAnimationFrame(raf);
+    dispose();
+  };
 }

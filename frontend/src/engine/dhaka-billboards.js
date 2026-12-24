@@ -1,14 +1,14 @@
 // Each campaign has a square studio shot. Compose copy at the native aspect
 // ratio of each installation, including bridge banners and portrait screens.
 const palette=[
-  ['#100007','#64030c','#ffffff','#ff3347'],
-  ['#030728','#073789','#ffffff','#7fe8ff'],
-  ['#fdf9a2','#e6f62a','#084426','#397d22'],
-  ['#541104','#f96200','#ffffff','#ffce62'],
-  ['#ffede3','#f8bbb2','#692135','#9b3844'],
-  ['#080f1b','#435365','#ffffff','#ff4845'],
-  ['#080908','#302512','#ffe041','#ffffff'],
-  ['#020d1c','#12364b','#fff1d4','#f3c383']
+  ['#100007','#64030c'],
+  ['#030728','#073789'],
+  ['#fdf9a2','#e6f62a'],
+  ['#541104','#f96200'],
+  ['#ffede3','#f8bbb2'],
+  ['#080f1b','#435365'],
+  ['#080908','#302512'],
+  ['#020d1c','#12364b']
 ];
 
 export async function campaigns(brand){
@@ -33,7 +33,9 @@ export async function campaigns(brand){
     canvas.width=w;canvas.height=h;
     const q=canvas.getContext('2d'),i=id%8;
     const [, , , ,name,line,bn]=brand[i];
-    const [base,light,ink,accent]=palette[i],portrait=w<1.49*h;
+    const [base,light]=palette[i],portrait=w<1.49*h;
+    const lightFace=i===2||i===4;
+    const ink=lightFace?'#25262a':'#faf9f3',accent=lightFace?'#484a51':'#cbcccd';
     const length=portrait?h:w,short=portrait?w:h,wide=w/h>3.75;
     const size=Math.min(length*.65,short*(wide?1.04:1.01));
     const offset=length-size;
@@ -89,15 +91,15 @@ export async function campaigns(brand){
     const shade=q.createLinearGradient(w-h*1.52,0,w,0);
     shade.addColorStop(0,'#101934');shade.addColorStop(.6,'#06081833');shade.addColorStop(1,'#07051126');
     q.fillStyle=shade;q.fillRect(w-h*1.52,0,h*1.52,h);
-    lettering(q,'TRIGGER X',w*.05,h*.187,h*.112,w*.34,'#fa3542','italic '+bold,4);
+    lettering(q,'TRIGGER X',w*.05,h*.187,h*.112,w*.34,'#eeeae1','italic '+bold,4);
     text(q,"ASIA'S LARGEST",w*.046,h*.469,h*.3,w*.585,'#fff');
-    text(q,'BILLBOARD',w*.046,h*.795,h*.36,w*.55,'#ff283c');
+    text(q,'BILLBOARD',w*.046,h*.795,h*.36,w*.55,'#d1d3d8');
     lettering(q,'DHAKA    /    BANGLADESH',w*.05,h*.943,h*.058,w*.4,'#f0e8de',fine,6);
     // A pair of offset, light-catching diagonal strokes forms the brand mark.
-    q.save();q.translate(w*.796,h*.481);q.rotate(-.03);q.shadowColor='#ff092c';q.shadowBlur=36;
+    q.save();q.translate(w*.796,h*.481);q.rotate(-.03);q.shadowColor='#101118';q.shadowBlur=36;
     for(const sign of [-1,1]){
       q.save();q.rotate(sign*.76);
-      q.fillStyle=sign===1?'#fff':'#ff1532';q.fillRect(-.074*h,-.391*h,.148*h,.782*h);q.restore();
+      q.fillStyle=sign===1?'#fff':'#c5c6c8';q.fillRect(-.074*h,-.391*h,.148*h,.782*h);q.restore();
     }
     q.restore();
   }

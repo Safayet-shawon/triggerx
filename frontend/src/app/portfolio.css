@@ -1,5 +1,5 @@
 #network {
-  --red: #ff382b;
+  --paper: #eeeee8;
   margin: 0;
   padding: 0;
   border: 0;
@@ -30,7 +30,7 @@ html.txi #network[open] * {
   box-sizing: border-box;
 }
 #network em {
-  color: var(--red);
+  color: var(--paper);
   font-style: normal;
 }
 #network header,
@@ -83,7 +83,7 @@ html.txi #network[open] * {
   position: absolute;
   top: 0;
   height: 3px;
-  background: var(--red);
+  background: var(--paper);
   width: 100%;
 }
 #network .routes {
@@ -130,7 +130,7 @@ html.txi #network[open] * {
 }
 #network small {
   display: block;
-  color: #ff5244;
+  color: #d9d9d5;
 }
 #network aside {
   position: absolute;
@@ -189,7 +189,7 @@ html.txi #network[open] * {
   color: #111;
 }
 #network .tiles button:nth-child(2) {
-  background: #ec2b1d;
+  background: #474851;
   border-radius: 0 0 0 4vw;
 }
 #network .tiles button:last-child {
@@ -201,7 +201,8 @@ html.txi #network[open] * {
   border: 1px solid #888;
 }
 #network .tiles button:last-child:hover {
-  background: #d12a20;
+  background: #e6e5df;
+  color: #151516;
 }
 @keyframes land {
   from {
@@ -443,7 +444,7 @@ html.txi #network[open] * {
 }
 .districts b {
   font: 12px monospace;
-  color: #ff5949;
+  color: #d9d9d5;
   display: block;
   margin-bottom: 6px;
 }
@@ -483,7 +484,7 @@ html.txi #network[open] * {
 }
 #network .departures button:hover,
 #network .departures button:focus-visible {
-  background: #ff382b;
+  background: #44464d;
   padding-inline: 4%;
 }
 .departures b,
@@ -506,7 +507,7 @@ html.txi #network[open] * {
   border-top: 1px solid #ffffff40;
 }
 .studio li::marker {
-  color: #ff5040;
+  color: #d9d9d5;
 }
 #network .studio h3 {
   font-family: Archivo, Arial;
@@ -517,7 +518,7 @@ html.txi #network[open] * {
 }
 .studio a {
   display: inline-block;
-  background: #ff382b;
+  background: #44464d;
   color: white;
   padding: 1.15em 1.6em;
   border-radius: 4em;
@@ -695,7 +696,7 @@ html.txi #network[open] * {
   width: 0.15em;
   aspect-ratio: 1;
   margin-left: 0.04em;
-  background: var(--red);
+  background: var(--paper);
   color: transparent;
   overflow: hidden;
   vertical-align: baseline;
@@ -719,7 +720,7 @@ html.txi #network[open] * {
 #network .capital p {
   background: #050317c9;
   padding: 0.8em 1em;
-  border-left: 3px solid var(--red);
+  border-left: 3px solid var(--paper);
 }
 @media (max-width: 760px) and (orientation: portrait) {
   #network .capital .cityCopy {
