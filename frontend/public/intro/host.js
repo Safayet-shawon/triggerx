@@ -1,5 +1,4 @@
-// Added for the website: the parent renders the junction and street cameras,
-// which sits underneath this page. The intro's built-in 3D city is therefore not loaded or drawn.
+// The parent starts the pre-rendered Dhaka film at the final red X.
 window.Scene3D = { createScene: function () { return { resize: function () {}, update: function () {}, warm: function () {} }; } };
 (function () {
   var css = document.createElement('style');

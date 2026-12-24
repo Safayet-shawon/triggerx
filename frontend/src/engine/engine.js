@@ -11,15 +11,13 @@ import {daylight} from './dhaka-weather';
 import {buildDhaka} from './dhaka-city';
 import {metroCrossings} from './dhaka-streets';
 
-// boot.ts imports this module as soon as the page loads, so this code and three.js download while the intro
-// plays; the city itself is only built once boot.ts opens the gate (window.__txGate), as before.
-// the display's own frame interval (16.7 ms at 60 Hz, 33 ms where the browser runs at 30 fps), measured while
-// the light intro plays; the quality guard judges "too slow" against this, not against a fixed 60 Hz budget
+// The interactive collection is loaded only when Work is requested.
+// the display's own frame interval (16.7 ms at 60 Hz, 33 ms where the browser runs at 30 fps), measured during
+// loading; the quality guard judges "too slow" against this, not against a fixed 60 Hz budget
 let FRAME_MS=16.7;
 {const ts=[];const tick=n=>{ts.push(n);if(ts.length<31)requestAnimationFrame(tick);else{const d=ts.slice(1).map((t,i)=>t-ts[i]).sort((a,b)=>a-b);FRAME_MS=Math.min(50,Math.max(6,d[d.length>>1]))}};requestAnimationFrame(tick)}
-await (window.__txGate||Promise.resolve());
-// building the city takes over a second of main-thread work: hand the thread back (to the intro's
-// animation, input) between the big sections so it arrives as short slices instead of one long freeze
+
+// Yield between construction steps to keep navigation responsive.
 const breathe=()=>new Promise(r=>{let done=0;const go=()=>{if(!done){done=1;r()}};requestAnimationFrame(()=>setTimeout(go,0));setTimeout(go,60)});
 const Q=new URLSearchParams(location.search);
 const LOW=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<900)||(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4;window.__LOW=LOW;const PT=innerWidth<innerHeight,VW=PT?540:1920,VH=PT?Math.min(1300,Math.max(860,Math.round(540*innerHeight/innerWidth))):1080;const _s0=Math.min(innerWidth/VW,innerHeight/VH);const W=Math.round(VW*_s0),H=Math.round(VH*_s0);let ANIM=0,SPOS=-1;
@@ -490,7 +488,7 @@ const networkOpen=()=>document.getElementById('network')?.open;
 const openNetwork=()=>window.dispatchEvent(new Event('tx-network'));
 function go(dir){
   if(networkOpen()||document.getElementById('txintro'))return;
-  if(document.getElementById('junction')||SPOS<0||modal.classList.contains('on'))return;
+  if(SPOS<0||modal.classList.contains('on'))return;
   const turning=ANIM<lockUntil&&dir===-Math.sign(to-from)&&(ANIM-tA)/dur>.18&&(ANIM-tA)/dur<.9;
   if(ANIM<lockUntil&&!turning)return;
   if(to===16&&dir>0){openNetwork();return}
@@ -1482,7 +1480,7 @@ const startSite=()=>{
   let t0=performance.now(),previous=t0;
   const loop=(now)=>{
     // Suspend the GPU-heavy city while the full-screen gallery covers it.
-    const paused=networkOpen() || (window.__cityPainted && document.getElementById('junction'));
+    const paused=networkOpen();
     t0+=Math.max(0,now-previous-(paused?0:120));
     previous=now;
     if(paused){requestAnimationFrame(loop);return}
@@ -1492,12 +1490,12 @@ const startSite=()=>{
     const visit=Math.min(from,to)===7&&Math.max(from,to)===8;
     const progress=visit?.5*(ease(clamp(elapsed/.4))+ease(clamp((elapsed-.6)/.4))):ease(elapsed);
     pos0=lerp(from,to,progress);SPOS=pos0;
-    window.frame(tsyn(pos0));window.__cityPainted=true;requestAnimationFrame(loop);
+    window.frame(tsyn(pos0));requestAnimationFrame(loop);
   };
   ANIM=T_HANDOFF;lockUntil=T_HANDOFF+1.6;
   requestAnimationFrame(loop);
 };
-// boot.ts releases this camera when the junction camera banks onto the avenue.
+
   window.__fly=()=>{
     if(siteStarted)return;
     startSite();
@@ -1508,7 +1506,8 @@ const startSite=()=>{
   };
   if(Q.has('poster')){
     ANIM=T_HANDOFF;SPOS=pos0=0;from=to=0;tA=-99;window.frame(tsyn(0));
-  }else if(!document.getElementById('junction'))window.__fly();
+  }else window.__fly();
   window.__goto=(k)=>{from=to=pos0=k;tA=-99;SPOS=k};
+  if(Q.has('work'))window.__goto(10);
 });
 export {};

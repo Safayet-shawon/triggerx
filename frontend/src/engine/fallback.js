@@ -46,7 +46,7 @@ window.__txFallback=function(why){
   if(CONTACT.whatsapp)links+='<a class="btn o" href="https://wa.me/'+CONTACT.whatsapp+'" rel="noopener" target="_blank">WHATSAPP</a>';
   if(CONTACT.email)links+='<a class="btn o" href="mailto:'+CONTACT.email+'">EMAIL</a>';
   var d=document.createElement('div');d.id='txfb';
-  d.innerHTML='<nav aria-label="Main"><a class="logo" href="#top" aria-label="TRIGGER X">TRIGGER'+xs+'</a><div><a href="#tunnel" id="fbAir">EXPLORE</a><a href="#work">WORK</a><a href="#contact">CONTACT</a></div></nav>'+
+  d.innerHTML='<nav aria-label="Main"><a class="logo" href="/?nointro" aria-label="Back to Trigger X film">TRIGGER'+xs+'</a><div><a href="#tunnel" id="fbAir">EXPLORE</a><a href="#work">WORK</a><a href="#contact">CONTACT</a></div></nav>'+
    '<header class="hero" id="top"><h1>YOUR BRAND.<b>IMPOSSIBLE TO IGNORE.</b></h1><p class="sub">BILLBOARD DESIGN &amp; INSTALLATION · BANGLADESH</p><div><a class="btn" href="#work">VIEW THE WORK</a><a class="btn o" href="#contact">START A PROJECT</a></div></header>'+
    '<section id="work" aria-label="Selected work"><h2>SELECTED BILLBOARDS</h2><div class="note">CONCEPT SHOWCASE · THE 3D EXPERIENCE NEEDS WEBGL, WHICH THIS BROWSER DOES NOT OFFER</div><div class="grid">'+cards+'</div></section>'+
    '<section id="contact" class="contact" aria-label="Contact"><h2>LET\'S LIGHT UP<br>THE CITY.</h2><p>TELL US ABOUT YOUR BRAND AND YOUR CITY.</p><div><a class="btn" href="'+CONTACT.url+'" rel="noopener" target="_blank">START A PROJECT</a>'+links+'</div><p>WWW.TRIGGERXBD.COM</p></section>'+
@@ -55,7 +55,8 @@ window.__txFallback=function(why){
   document.getElementById('fbAir').onclick=function(e){e.preventDefault();window.dispatchEvent(new Event('tx-network'))};
   var f=document.getElementById('txintro');if(f)f.remove();
   document.documentElement.classList.remove('txi','txin');document.documentElement.classList.add('txfb');
-  try{window.scrollTo(0,0);d.scrollTop=0}catch(e){}
+  if(new URLSearchParams(location.search).has("work")) d.scrollTop=d.querySelector("#work").offsetTop;
 };
 if(!window.__txGL)document.addEventListener('DOMContentLoaded',function(){window.__txFallback('no-webgl')});
-export {};
+export const hasWebGL = window.__txGL;
+export const showFallback = window.__txFallback;

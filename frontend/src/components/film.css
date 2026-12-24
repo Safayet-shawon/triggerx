@@ -1,0 +1,188 @@
+.reel {
+  --gutter: 5.1vw;
+  position: fixed;
+  inset: 0;
+  background: #050505;
+  color: #f6f5ed;
+  font:
+    600 14px Archivo,
+    Arial,
+    sans-serif;
+}
+.reel video,
+.reel canvas,
+.reelTools,
+.reel #txintro {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.reel video {
+  object-fit: cover;
+  object-position: 79% center;
+  background: url(/film/dusk.webp) 79% center / cover;
+}
+.reel #txintro {
+  background: #050505;
+  transition: opacity 0.43s ease-in-out;
+}
+.reel #txintro.leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+.filmTranscript {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+.reelTools {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: linear-gradient(180deg, #02050996, transparent 22%);
+  transition: opacity 0.55s;
+}
+.reelTools[data-show='false'] {
+  opacity: 0;
+  pointer-events: none;
+}
+.reelTools:focus-within {
+  opacity: 1;
+  pointer-events: auto;
+}
+.reelTools header,
+.reelTools footer {
+  display: flex;
+  align-items: center;
+  gap: clamp(18px, 2.4vw, 44px);
+  margin: min(4vh, 48px) var(--gutter);
+}
+.reelTools button,
+.reelTools a,
+.returnFilm {
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  border: 0;
+  padding: 0;
+  text-decoration: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 42px;
+}
+.reelTools .filmLogo {
+  font-size: clamp(20px, 2.12vw, 42px);
+  font-weight: 900;
+  letter-spacing: -0.065em;
+  margin-right: auto;
+}
+.reelTools #airbtn,
+.reelTools .playFilm,
+.returnFilm {
+  position: static;
+  font: inherit;
+  border: 1px solid #ffffff72;
+  background: #13151950;
+  backdrop-filter: blur(10px);
+  padding: 0 21px;
+  border-radius: 99px;
+  transition:
+    color 0.25s,
+    background 0.25s;
+}
+.reelTools .playFilm {
+  width: 42px;
+  padding: 0;
+  justify-content: center;
+}
+.reelTools .enterNetwork {
+  margin-left: auto;
+}
+.reelTools span {
+  font:
+    20px Arial,
+    sans-serif;
+  transition: transform 0.25s;
+}
+.reelTools .enterNetwork:hover span {
+  transform: translateY(4px);
+}
+.reelTools #airbtn:hover,
+.reelTools .playFilm:hover,
+.returnFilm:hover {
+  color: #111;
+  background: #efeee9;
+}
+.reelTools .frames {
+  display: flex;
+  gap: 5px;
+  width: min(35vw, 560px);
+}
+.frames button {
+  flex: 1;
+  position: relative;
+}
+.frames button:before,
+.frames i {
+  content: '';
+  display: block;
+  position: absolute;
+  width: 100%;
+  height: 2px;
+  background: #ffffff50;
+}
+.frames button:hover:before {
+  background: #ffffff9a;
+}
+.frames i {
+  transform: scaleX(0);
+  transform-origin: left;
+  background: white;
+}
+.returnFilm {
+  position: fixed;
+  bottom: 18px;
+  left: 18px;
+  z-index: 10;
+  color: white;
+  font:
+    600 13px Archivo,
+    sans-serif;
+}
+@media (orientation: portrait) {
+  .reel {
+    --gutter: 6.2vw;
+    font-size: 13px;
+  }
+  .reelTools #airbtn {
+    padding: 0 15px;
+    gap: 8px;
+  }
+  .reelTools header,
+  .reelTools footer {
+    gap: 14px;
+    margin-block: max(env(safe-area-inset-bottom), 3.5svh);
+  }
+  .reelTools .frames {
+    flex: 1;
+  }
+}
+@media (max-height: 480px) {
+  .reelTools header,
+  .reelTools footer {
+    margin-block: 1.2vh;
+  }
+  .reelTools button,
+  .reelTools a {
+    min-height: 32px;
+  }
+  .reelTools .playFilm {
+    width: 32px;
+  }
+}

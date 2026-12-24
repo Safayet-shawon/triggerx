@@ -105,9 +105,9 @@ html.txi body *{visibility:hidden!important}html.txi #stage,html.txi #gl,html.tx
   font-family:Archivo,Arial,sans-serif;font-weight:800;letter-spacing:-.035em
 }
 #stage #wxhead{font-size:84px}
-#stage #wxbtn,#airbtn{font:700 16px Archivo,Arial;letter-spacing:.06em}
-#airbtn{position:absolute;right:225px;top:34px;background:#121212bc;color:white;border:1px solid #ffffff60;border-radius:36px;padding:16px 24px;cursor:pointer;pointer-events:auto}
-#airbtn:hover,#stage #wxbtn:hover{background:#494b4d}
+#stage #wxbtn,#stage #airbtn{font:700 16px Archivo,Arial;letter-spacing:.06em}
+#stage #airbtn{position:absolute;right:225px;top:34px;background:#121212bc;color:white;border:1px solid #ffffff60;border-radius:36px;padding:16px 24px;cursor:pointer;pointer-events:auto}
+#stage #airbtn:hover,#stage #wxbtn:hover{background:#494b4d}
 #stage.sm #airbtn{zoom:1.5}
 #stage.pt #wxhead{font-size:43px}
 #stage.pt #wxbtn,.pt #airbtn{font-size:12px;zoom:1}
@@ -141,22 +141,6 @@ html.txi body *{visibility:hidden!important}html.txi #stage,html.txi #gl,html.tx
 #stage #wxbtn,#stage #airbtn{letter-spacing:.06em}
 @media(max-width:760px){
   #network aside{display:block;bottom:auto;top:14%;font-size:9px;text-shadow:0 1px 4px black}
-}
-
-/* The intro card sits just above the matching LED screen. */
-html.txi #junction, #junction {
-  visibility:visible!important;
-  position:fixed;
-  inset:0;
-  z-index:99998;
-  pointer-events:none;
-  background:#050505;
-}
-#junction.depart {
-  opacity:0;
-  transform:scale(1.09);
-  filter:blur(12px);
-  transition:opacity .65s ease, transform .65s ease, filter .55s ease;
 }
 
 #stage #wxinfo{transition:transform .85s ease}

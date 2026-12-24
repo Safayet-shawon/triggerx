@@ -1,6 +1,6 @@
 ﻿# TRIGGER X — billboard concept site
 
-Scroll-driven 3D drone flight over a night-time Dhaka (Gulshan → Banani → Mohakhali → Tejgaon → Farmgate → Karwan Bazar), built from the real street layout.
+A dusk-to-night film introduces the Dhaka billboard and airport portfolio. The four scenes are illustrative reconstructions inspired by aerial references. They do not document actual placements.
 
 ```
 frontend/   Next.js 16 (App Router) + three.js — the website
@@ -20,9 +20,8 @@ cd backend && cp .env.example .env && npm install && npm run dev   # http://loca
 Production: `npm run build && npm start` in each folder.
 
 ## Notes
-- `frontend/src/engine/engine.js` is the 3D scene (lazy-loaded chunk, three.js tree-shaken and minified by Next).
-- `frontend/src/engine/boot.ts` matches the intro iframe to the LED screen in `junction.js` and starts the city flight once its first frame is ready. Browsers without WebGL 2 use `fallback.js`.
-- Update the opening billboard in `frontend/src/engine/opening-copy.ts`. Check the three lines on both a phone and a desktop.
-- Preview the billboard directly at `/?nointro` or jump to the street flight at `/?flight`.
-- Phones / low-power devices automatically get a lighter render (DPR 1, no wet-road reflection).
+- The home film uses native muted video. The red X in `frontend/public/intro/` hands over to the opening frame through a same-origin message. The page works without WebGL.
+- The web masters in `frontend/public/film/` run for 24 seconds at 30 fps. Both include the physical LED artwork. For new screen art replace both encodes and update the poster.
+- Edit the titles, labels, timing and supporting copy in `frontend/src/engine/film.ts`. The overlay, accessible transcript and playback controls share this timeline. The four shots begin at 0, 7, 12 and 18 seconds.
+- Preview at `/?nointro`, pause on the first title at `/?poster`, or jump to the separate interactive billboard catalogue at `/?work`. Explore and scroll open the network. The film pauses while the portfolio is open.
 - Backend contact enquiries are appended to `backend/data/enquiries.jsonl`; swap in a DB or email service when needed.
